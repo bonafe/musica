@@ -1,0 +1,13 @@
+<ol class="sequencia">
+    <template data-for="item in itens : id">
+        <li class="acorde" data-class='{"atual":"item.atual","proximo":"item.proximo"}'>
+            <p class="grau"><span>{{ item.grau }}</span> <small>{{ item.duracao }}</small></p>
+            <diagrama-acorde data-bind='{"data-state":"item.diagrama"}'></diagrama-acorde>
+            <p class="aviso"></p>
+            <template data-if="item.temOutras">
+                <button type="button" class="botao trocar" data-on='{"click":"trocar"}'
+                        data-bind='{"aria-label":"item.rotuloTrocar"}'>↻ {{ item.contagem }}</button>
+            </template>
+        </li>
+    </template>
+</ol>

@@ -1,0 +1,26 @@
+<section class="metronomo" aria-label="Metrônomo">
+    <div class="marcacao">
+        <div class="pulsos" aria-hidden="true">
+            <template data-for="p in pulsos : id">
+                <span class="pulso" data-class='{"forte":"p.forte","ativo":"p.ativo"}'></span>
+            </template>
+        </div>
+        <span class="situacao">{{ situacao }}</span>
+    </div>
+    <div class="andamento">
+        <button type="button" class="botao" aria-label="Diminuir o andamento" data-on='{"click":"diminuir"}'>−</button>
+        <input type="range" aria-label="Andamento em batidas por minuto"
+               data-bind='{"min":"minimo","max":"maximo","value":"bpm"}' data-on='{"input":"deslizar","change":"deslizar"}'>
+        <button type="button" class="botao" aria-label="Aumentar o andamento" data-on='{"click":"aumentar"}'>+</button>
+    </div>
+    <div class="acoes">
+        <output><strong>{{ bpm }}</strong> BPM</output>
+        <select aria-label="Compasso" data-bind='{"value":"compasso"}' data-on='{"change":"mudarCompasso"}'>
+            <option>2/4</option>
+            <option>3/4</option>
+            <option>4/4</option>
+            <option>6/8</option>
+        </select>
+        <button type="button" class="botao principal" data-ref="iniciar" data-on='{"click":"alternar"}'>{{ rotulo }}</button>
+    </div>
+</section>

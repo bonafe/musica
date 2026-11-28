@@ -1,0 +1,18 @@
+diagrama-acorde { display: block; }
+.diagrama { margin: 0; text-align: center; }
+.diagrama figcaption { display: flex; flex-direction: column; }
+.diagrama .cifra { font-size: 1.5rem; }
+.diagrama .posicao { font-size: .75rem; line-height: 1.2; color: var(--texto-fraco); min-height: 2.4em; }
+.diagrama svg { width: 100%; max-width: 180px; height: auto; }
+.diagrama .corda, .diagrama .traste { stroke: var(--traco); stroke-width: 1; stroke-linecap: square; }
+.diagrama .traste.nut { stroke-width: 5; stroke: var(--texto); }
+.diagrama .pestana { stroke: var(--texto); stroke-width: 11; stroke-linecap: round; }
+.diagrama .ponto { fill: var(--texto); }
+.diagrama .ponto.baixo { fill: var(--destaque); }
+.diagrama text { text-anchor: middle; dominant-baseline: central; font-family: system-ui, sans-serif; }
+.diagrama .dedo { fill: var(--fundo-cartao); font-size: 11px; font-weight: 700; }
+.diagrama .dedo.baixo { fill: var(--sobre-destaque); }
+.diagrama .marca { fill: var(--texto); font-size: 15px; }
+.diagrama .marca.baixo { fill: var(--destaque); font-weight: 900; stroke: var(--destaque); stroke-width: .8; }
+.diagrama .nome-corda, .diagrama .numero-casa { fill: var(--texto-fraco); font-size: 10px; }
+.diagrama .numero-casa { font-size: 11px; font-weight: 700; }

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "i-iv-v", "nome": "I – IV – V", "descricao": "A base do rock, do blues e de muita música popular.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 2 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "i-v-vi-iv", "nome": "I – V – vi – IV", "descricao": "A sequência mais comum do pop.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 },
+      { "grau": "vi", "tipo": "menor", "compassos": 1 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "ii-v-i", "nome": "ii – V – I", "descricao": "A cadência da bossa nova e do jazz.",
+    "acordes": [
+      { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 },
+      { "grau": "I", "tipo": "setima_maior", "compassos": 2 }
+    ]
+  }
+]

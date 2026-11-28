@@ -1,0 +1,20 @@
+<div class="escolhas">
+    <label>Tônica
+        <select data-ref="tom" data-bind='{"value":"tom"}' data-on='{"change":"mudarTom"}'>
+            <template data-for="t in tons : id">
+                <option data-bind='{"value":"t.id"}'>{{ t.rotulo }}</option>
+            </template>
+        </select>
+    </label>
+</div>
+<p class="descricao">Dedos: 1 indicador, 2 médio, 3 anelar, 4 mínimo. A corda do baixo aparece destacada.</p>
+<template data-for="g in grupos : id">
+    <section class="grupo">
+        <h2>{{ g.titulo }}</h2>
+        <div class="grade">
+            <template data-for="p in g.posicoes : id">
+                <div class="cartao"><diagrama-acorde data-bind='{"data-state":"p.diagrama"}'></diagrama-acorde></div>
+            </template>
+        </div>
+    </section>
+</template>

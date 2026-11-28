@@ -1,0 +1,19 @@
+<div class="escolhas">
+    <label>Progressão
+        <select data-ref="progressao" data-bind='{"value":"progressao"}' data-on='{"change":"mudarProgressao"}'>
+            <template data-for="p in progressoes : id">
+                <option data-bind='{"value":"p.id"}'>{{ p.nome }}</option>
+            </template>
+        </select>
+    </label>
+    <label>Tom
+        <select data-ref="tom" data-bind='{"value":"tom"}' data-on='{"change":"mudarTom"}'>
+            <template data-for="t in tons : id">
+                <option data-bind='{"value":"t.id"}'>{{ t.rotulo }}</option>
+            </template>
+        </select>
+    </label>
+</div>
+<p class="descricao">{{ descricao }}</p>
+<sequencia-acordes data-ref="sequencia" data-on='{"alternar-posicao":"alternarPosicao"}'></sequencia-acordes>
+<controle-metronomo data-ref="metronomo" data-on='{"tempo":"aoTempo","parado":"aoParar"}'></controle-metronomo>

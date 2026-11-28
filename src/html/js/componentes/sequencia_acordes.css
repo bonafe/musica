@@ -1,0 +1,15 @@
+sequencia-acordes { display: block; }
+.sequencia { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.sequencia .acorde {
+    background: var(--fundo-cartao); color: var(--texto); border: 3px solid var(--borda); border-radius: 12px;
+    padding: .4rem; display: flex; flex-direction: column; align-items: stretch; scroll-margin-bottom: 180px;
+}
+.sequencia .acorde.atual { border-color: var(--destaque); box-shadow: 0 0 0 3px var(--destaque); }
+.sequencia .acorde.proximo { border-style: dashed; border-color: var(--destaque); }
+.sequencia .grau { margin: 0; display: flex; flex-wrap: wrap; column-gap: .3rem; justify-content: space-between; align-items: baseline; font-weight: 700; }
+.sequencia .grau small { font-size: .7rem; font-weight: 400; color: var(--texto-fraco); }
+/* o texto acompanha a borda: o destaque não depende só de cor */
+.sequencia .aviso { margin: 0; min-height: 1.3em; font-size: .75rem; text-align: center; font-weight: 700; }
+.sequencia .acorde.atual .aviso::after { content: "▶ agora"; }
+.sequencia .acorde.proximo .aviso::after { content: "a seguir"; }
+.sequencia .trocar { font-size: .75rem; padding: 0 .2rem; margin-top: auto; }

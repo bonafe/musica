@@ -1,0 +1,45 @@
+{
+  "fixas": [
+    { "id": "C", "tonica": "C", "tipo": "maior", "casas": [null, 3, 2, 0, 1, 0], "dedos": [0, 3, 2, 0, 1, 0] },
+    { "id": "A", "tonica": "A", "tipo": "maior", "casas": [null, 0, 2, 2, 2, 0], "dedos": [0, 0, 1, 2, 3, 0] },
+    { "id": "G", "tonica": "G", "tipo": "maior", "casas": [3, 2, 0, 0, 0, 3], "dedos": [2, 1, 0, 0, 0, 3] },
+    { "id": "E", "tonica": "E", "tipo": "maior", "casas": [0, 2, 2, 1, 0, 0], "dedos": [0, 2, 3, 1, 0, 0] },
+    { "id": "D", "tonica": "D", "tipo": "maior", "casas": [null, null, 0, 2, 3, 2], "dedos": [0, 0, 0, 1, 3, 2] },
+    { "id": "F-reduzido", "tonica": "F", "tipo": "maior", "rotulo": "reduzida · 1ª casa", "casas": [null, null, 3, 2, 1, 1], "dedos": [0, 0, 3, 2, 1, 1] },
+
+    { "id": "Am", "tonica": "A", "tipo": "menor", "casas": [null, 0, 2, 2, 1, 0], "dedos": [0, 0, 2, 3, 1, 0] },
+    { "id": "Em", "tonica": "E", "tipo": "menor", "casas": [0, 2, 2, 0, 0, 0], "dedos": [0, 2, 3, 0, 0, 0] },
+    { "id": "Dm", "tonica": "D", "tipo": "menor", "casas": [null, null, 0, 2, 3, 1], "dedos": [0, 0, 0, 2, 3, 1] },
+
+    { "id": "A7", "tonica": "A", "tipo": "setima", "casas": [null, 0, 2, 0, 2, 0], "dedos": [0, 0, 2, 0, 3, 0] },
+    { "id": "B7", "tonica": "B", "tipo": "setima", "casas": [null, 2, 1, 2, 0, 2], "dedos": [0, 2, 1, 3, 0, 4] },
+    { "id": "C7", "tonica": "C", "tipo": "setima", "casas": [null, 3, 2, 3, 1, 0], "dedos": [0, 3, 2, 4, 1, 0] },
+    { "id": "D7", "tonica": "D", "tipo": "setima", "casas": [null, null, 0, 2, 1, 2], "dedos": [0, 0, 0, 2, 1, 3] },
+    { "id": "E7", "tonica": "E", "tipo": "setima", "casas": [0, 2, 0, 1, 0, 0], "dedos": [0, 2, 0, 1, 0, 0] },
+    { "id": "G7", "tonica": "G", "tipo": "setima", "casas": [3, 2, 0, 0, 0, 1], "dedos": [3, 2, 0, 0, 0, 1] },
+
+    { "id": "Am7", "tonica": "A", "tipo": "menor_setima", "casas": [null, 0, 2, 0, 1, 0], "dedos": [0, 0, 2, 0, 1, 0] },
+    { "id": "Dm7", "tonica": "D", "tipo": "menor_setima", "casas": [null, null, 0, 2, 1, 1], "dedos": [0, 0, 0, 2, 1, 1] },
+    { "id": "Em7", "tonica": "E", "tipo": "menor_setima", "casas": [0, 2, 0, 0, 0, 0], "dedos": [0, 2, 0, 0, 0, 0] },
+
+    { "id": "C7M", "tonica": "C", "tipo": "setima_maior", "casas": [null, 3, 2, 0, 0, 0], "dedos": [0, 3, 2, 0, 0, 0] },
+    { "id": "A7M", "tonica": "A", "tipo": "setima_maior", "casas": [null, 0, 2, 1, 2, 0], "dedos": [0, 0, 2, 1, 3, 0] },
+    { "id": "D7M", "tonica": "D", "tipo": "setima_maior", "casas": [null, null, 0, 2, 2, 2], "dedos": [0, 0, 0, 1, 1, 1] },
+    { "id": "E7M", "tonica": "E", "tipo": "setima_maior", "casas": [0, 2, 1, 1, 0, 0], "dedos": [0, 3, 1, 2, 0, 0] },
+    { "id": "F7M", "tonica": "F", "tipo": "setima_maior", "casas": [null, null, 3, 2, 1, 0], "dedos": [0, 0, 3, 2, 1, 0] },
+    { "id": "G7M", "tonica": "G", "tipo": "setima_maior", "casas": [3, 2, 0, 0, 0, 2], "dedos": [3, 1, 0, 0, 0, 2] }
+  ],
+  "moveis": [
+    { "id": "mi-maior", "modelo": "E", "tipo": "maior", "casas": [0, 2, 2, 1, 0, 0], "dedos": [1, 3, 4, 2, 1, 1] },
+    { "id": "mi-menor", "modelo": "E", "tipo": "menor", "casas": [0, 2, 2, 0, 0, 0], "dedos": [1, 3, 4, 1, 1, 1] },
+    { "id": "mi-setima", "modelo": "E", "tipo": "setima", "casas": [0, 2, 0, 1, 0, 0], "dedos": [1, 3, 1, 2, 1, 1] },
+    { "id": "mi-menor-setima", "modelo": "E", "tipo": "menor_setima", "casas": [0, 2, 0, 0, 0, 0], "dedos": [1, 3, 1, 1, 1, 1] },
+    { "id": "mi-setima-maior", "modelo": "E", "tipo": "setima_maior", "casas": [0, null, 1, 1, 0, null], "dedos": [1, 0, 3, 4, 2, 0] },
+
+    { "id": "la-maior", "modelo": "A", "tipo": "maior", "casas": [null, 0, 2, 2, 2, 0], "dedos": [0, 1, 2, 3, 4, 1] },
+    { "id": "la-menor", "modelo": "A", "tipo": "menor", "casas": [null, 0, 2, 2, 1, 0], "dedos": [0, 1, 3, 4, 2, 1] },
+    { "id": "la-setima", "modelo": "A", "tipo": "setima", "casas": [null, 0, 2, 0, 2, 0], "dedos": [0, 1, 3, 1, 4, 1] },
+    { "id": "la-menor-setima", "modelo": "A", "tipo": "menor_setima", "casas": [null, 0, 2, 0, 1, 0], "dedos": [0, 1, 3, 1, 2, 1] },
+    { "id": "la-setima-maior", "modelo": "A", "tipo": "setima_maior", "casas": [null, 0, 2, 1, 2, 0], "dedos": [0, 1, 3, 2, 4, 1] }
+  ]
+}

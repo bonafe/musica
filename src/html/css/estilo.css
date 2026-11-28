@@ -1,0 +1,35 @@
+:root {
+    --fundo: #f6f1ea; --fundo-cartao: #fffdf9; --texto: #231a14; --texto-fraco: #6b5d52;
+    --traco: #8a7a6c; --borda: #ddd0c2; --destaque: #9a3412; --sobre-destaque: #fffdf9;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fundo: #16120f; --fundo-cartao: #221c17; --texto: #f3ebe2; --texto-fraco: #b5a597;
+        --traco: #80705f; --borda: #3d322a; --destaque: #fb923c; --sobre-destaque: #231a14;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font-family: system-ui, sans-serif; }
+header, main, footer { max-width: 960px; margin: 0 auto; padding: .6rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+h1 { margin: 0; font-size: 1.3rem; }
+h2 { font-size: 1.05rem; }
+nav { display: flex; gap: .4rem; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 22px; color: var(--texto); text-decoration: none; }
+nav a[aria-current="page"] { background: var(--destaque); color: var(--sobre-destaque); }
+footer { font-size: .75rem; color: var(--texto-fraco); text-align: center; }
+
+.botao, select {
+    min-height: 44px; min-width: 44px; padding: 0 .8rem; border-radius: 10px; font: inherit;
+    border: 1px solid var(--traco); background: var(--fundo-cartao); color: var(--texto); cursor: pointer;
+}
+.botao.principal { background: var(--destaque); color: var(--sobre-destaque); border-color: var(--destaque); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+tela-progressoes, tela-acordes { display: block; }
+.escolhas { display: flex; flex-wrap: wrap; gap: .8rem; }
+.escolhas label { display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: var(--texto-fraco); }
+.escolhas select { font-size: 1.05rem; }
+.descricao { color: var(--texto-fraco); }
+.grade { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.cartao { background: var(--fundo-cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 12px; padding: .5rem; }

@@ -1,0 +1,18 @@
+controle-metronomo { display: block; position: sticky; bottom: 0; margin-top: .8rem; }
+.metronomo {
+    background: var(--fundo-cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 14px;
+    padding: .5rem .8rem; box-shadow: 0 -2px 12px rgb(0 0 0 / .18);
+}
+.metronomo .marcacao { display: flex; justify-content: center; align-items: center; gap: 1rem; min-height: 20px; }
+.metronomo .pulsos { display: flex; gap: .6rem; align-items: center; }
+.metronomo .pulso { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--traco); }
+.metronomo .pulso.forte { width: 15px; height: 15px; }
+.metronomo .pulso.ativo { background: var(--destaque); border-color: var(--destaque); }
+.metronomo .situacao { font-size: .8rem; color: var(--texto-fraco); }
+.metronomo .situacao:empty { display: none; }
+.metronomo .andamento { display: flex; align-items: center; gap: .8rem; margin: .25rem 0; }
+.metronomo input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--destaque); }
+.metronomo .acoes { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+.metronomo output { min-width: 5.5em; }
+.metronomo strong { font-size: 1.5rem; }
+.metronomo .principal { min-width: 7.5em; }
