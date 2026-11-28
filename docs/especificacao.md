@@ -8,7 +8,7 @@ App que mostra progressões no violão: diagramas clássicos do braço, montados
 
 ## 2. Telas
 
-- **Progressões** (`#/`): escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo.
+- **Progressões** (`#/`): filtra por estilo e sensação, escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo, e permite copiar as cifras.
 - **Acordes** (`#/acordes`): todas as posições de uma tônica, por tipo, para estudo e conferência no violão.
 
 ## 3. Som
@@ -27,8 +27,11 @@ Tipos desta versão:
 | sétima | C7 | 0 4 7 10 |
 | menor com sétima | Cm7 | 0 3 7 10 |
 | sétima maior | C7M | 0 4 7 11 |
+| menor com sétima e nona | Cm7(9) | 0 3 7 10 14 |
 
-A grafia respeita o intervalo: em Fá maior o quarto grau é Si♭, nunca Lá♯. Tons oferecidos: C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B.
+A nona é obrigatória no m7(9), como a terça e a sétima.
+
+A grafia respeita o intervalo: em Fá maior o quarto grau é Si♭, nunca Lá♯. Tons maiores oferecidos: C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B. Os menores são as relativas deles: Am, B♭m, Bm, Cm, C♯m, Dm, D♯m, Em, Fm, F♯m, Gm, G♯m.
 
 ## 4. Mão
 
@@ -45,7 +48,7 @@ Essas regras são conferidas por teste em todo o catálogo, nos 12 tons. O teste
 `src/html/dados/formas_acordes.json`. Vetores sempre da 6ª para a 1ª corda; `null` = não tocar; dedo `0` = corda solta ou não tocada.
 
 - `fixas`: formas em posição fixa (`tonica`, `tipo`, `casas`, `dedos`): as abertas e o Fá reduzido.
-- `moveis`: formas com tônica na 6ª corda (modelo de Mi) ou na 5ª (modelo de Lá). `casas` é o deslocamento a partir da casa da tônica. Na casa 0 a forma móvel não é gerada: vale a forma aberta, que precisa existir.
+- `moveis`: formas com tônica na 6ª corda (modelo de Mi) ou na 5ª (modelo de Lá). `casas` é o deslocamento a partir da casa da tônica. Na casa 0 a forma móvel não é gerada: vale a forma aberta, que precisa existir. Forma com deslocamento negativo (m7(9) na 5ª corda) que não cabe antes da pestana é gerada uma oitava acima.
 - Pestana não é declarada: é deduzida quando o dedo se repete na mesma casa.
 
 ## 6. Diagrama
@@ -58,7 +61,12 @@ Essas regras são conferidas por teste em todo o catálogo, nos 12 tons. O teste
 
 ## 7. Progressões
 
-`src/html/dados/progressoes.json`. Cada acorde tem `grau` (algarismo romano relativo à escala maior do tom, com `b` ou `#` opcional), `tipo` e `compassos` (duração em compassos, para a troca cair sempre no primeiro tempo).
+`src/html/dados/progressoes.json`. Cada progressão tem `nome`, `modo` (`maior` ou `menor`), `estilos`, `sensacoes`, `descricao` e `acordes`. Cada acorde tem `grau`, `tipo` e `compassos` (duração em compassos, para a troca cair sempre no primeiro tempo).
+
+- O `grau` é um algarismo romano relativo à escala do modo (maior, ou menor natural), com `b` ou `#` opcional. Minúsculo é acorde menor.
+- A mesma sequência pode servir a vários estilos: o que muda é a levada, que o app ainda não trata. Estilo e sensação são associações frequentes, não regras.
+- Filtros: estilo e sensação se combinam. Se a combinação não existe, o filtro escolhido vale e o outro volta a "todos".
+- O tom é guardado como referência maior: ao passar para uma progressão menor aparece a relativa (C ↔ Am).
 
 Posição escolhida para cada acorde:
 
@@ -86,7 +94,8 @@ Não há banco local nesta versão: nada é criado pela pessoa. O catálogo é v
 - **D-1 — Acordes híbridos.** Teoria calculada, formas curadas. Alternativas: catálogo completo (centenas de entradas, erro fácil) e cálculo total (posições incomuns e dedilhado ruim).
 - **D-2 — SVG desenhado em JavaScript.** O `data-for` do UltimaJS depende de `<template>` HTML e não funciona dentro de SVG.
 - **D-3 — Duração em compassos**, não em tempos, para a troca de acorde acompanhar o compasso escolhido.
+- **D-4 — Graus relativos ao modo.** Em tom menor escreve-se i–VI–III–VII, como na prática; a alternativa (sempre relativos à escala maior) obrigaria a escrever i–♭VI–♭III–♭VII.
 
 ## 11. Fora desta versão
 
-Criar e salvar progressões, som dos acordes, batidas e dedilhados, afinador, modo canhoto, acordes com tensões, meio-diminutos e diminutos.
+Criar e salvar progressões, som dos acordes, batidas e dedilhados, afinador, modo canhoto, tensões além da nona no m7(9), meio-diminutos e diminutos (logo, o campo harmônico completo), forma do blues de 12 compassos, filtro por dificuldade ou por tipo de cadência.

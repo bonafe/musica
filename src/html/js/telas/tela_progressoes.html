@@ -1,5 +1,23 @@
 <div class="escolhas">
-    <label>Progressão
+    <label>Estilo
+        <select data-ref="estilo" data-bind='{"value":"estilo"}' data-on='{"change":"mudarEstilo"}'>
+            <option value="">Todos</option>
+            <template data-for="e in estilos : id">
+                <option data-bind='{"value":"e.id"}'>{{ e.nome }}</option>
+            </template>
+        </select>
+    </label>
+    <label>Sensação
+        <select data-ref="sensacao" data-bind='{"value":"sensacao"}' data-on='{"change":"mudarSensacao"}'>
+            <option value="">Todas</option>
+            <template data-for="s in sensacoes : id">
+                <option data-bind='{"value":"s.id"}'>{{ s.nome }}</option>
+            </template>
+        </select>
+    </label>
+</div>
+<div class="escolhas">
+    <label class="larga">Progressão
         <select data-ref="progressao" data-bind='{"value":"progressao"}' data-on='{"change":"mudarProgressao"}'>
             <template data-for="p in progressoes : id">
                 <option data-bind='{"value":"p.id"}'>{{ p.nome }}</option>
@@ -14,6 +32,10 @@
         </select>
     </label>
 </div>
-<p class="descricao">{{ descricao }}</p>
+<p class="descricao">{{ descricao }} <small>{{ etiquetas }}</small></p>
+<div class="cifras">
+    <strong data-ref="cifras">{{ cifras }}</strong>
+    <button type="button" class="botao" data-ref="copiar" title="Copiar acordes" data-on='{"click":"copiar"}'>{{ rotuloCopiar }}</button>
+</div>
 <sequencia-acordes data-ref="sequencia" data-on='{"alternar-posicao":"alternarPosicao"}'></sequencia-acordes>
 <controle-metronomo data-ref="metronomo" data-on='{"tempo":"aoTempo","parado":"aoParar"}'></controle-metronomo>

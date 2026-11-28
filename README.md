@@ -12,8 +12,8 @@ Abra `http://localhost:8080/src/html/`.
 
 ## O que já funciona
 
-- Progressões I–IV–V, I–V–vi–IV e ii–V–I nos 12 tons, com a posição de cada acorde alternável.
-- Acordes maiores, menores, com sétima, menores com sétima e com sétima maior, em posições abertas e com pestana.
+- 18 progressões em tons maiores e menores, filtradas por estilo e por sensação, nos 12 tons, com a posição de cada acorde alternável e cópia das cifras.
+- Acordes maiores, menores, 7, m7, 7M e m7(9), em posições abertas e móveis.
 - Metrônomo (40 a 208 BPM; 2/4, 3/4, 4/4, 6/8) que destaca o acorde atual e o próximo.
 - Uso offline.
 

@@ -1,9 +1,9 @@
-import { TONS, classe, intervalo, formatarNota } from "../src/html/js/dominio/notas.js";
+import { TONS, TONS_MENORES, relativaMenor, relativaMaior, classe, intervalo, formatarNota } from "../src/html/js/dominio/notas.js";
 import { TIPOS, notasDoAcorde, cifra, nomeDoAcorde } from "../src/html/js/dominio/acordes.js";
 import { posicoesDoAcorde, cordaDoBaixo, pestanaDe } from "../src/html/js/dominio/formas.js";
 import { validarPosicao } from "../src/html/js/dominio/validacao_forma.js";
 import { escolherPosicao } from "../src/html/js/dominio/escolha_posicao.js";
-import { fundamentalDoGrau, montarProgressao, acordeNoCompasso } from "../src/html/js/dominio/progressoes.js";
+import { fundamentalDoGrau, montarProgressao, acordeNoCompasso, categorias, filtrarProgressoes, grausDaProgressao } from "../src/html/js/dominio/progressoes.js";
 import { limitarBpm, intervaloEntreCliques, posicaoDoClique } from "../src/html/js/dominio/compasso.js";
 import { geometriaDoDiagrama, descreverPosicao, LARGURA, RAIO } from "../src/html/js/componentes/geometria_diagrama.js";
 import { MotorMetronomo } from "../src/html/js/audio/motor_metronomo.js";
@@ -124,8 +124,59 @@ teste("ii–V–I em Dó, com os graus escritos", () => {
     igual(acordes.map(a => a.grau), ["ii7", "V7", "I7M"]);
 });
 
-teste("todas as progressões montam em todos os tons", () => {
-    for (const p of progressoes) for (const tom of TONS) verificar(montarProgressao(catalogo, p, tom).every(a => a.posicao), `${p.id} ${tom}`);
+teste("todas as progressões montam em todos os tons do seu modo", () => {
+    for (const p of progressoes) {
+        for (const tom of p.modo === "menor" ? TONS_MENORES : TONS) {
+            for (const a of montarProgressao(catalogo, p, tom)) {
+                igual(validarPosicao(a.posicao, a), [], `${p.id} ${tom} ${a.cifra}`);
+            }
+        }
+    }
+});
+
+teste("o repertório dá os acordes esperados em Dó e em Lá menor", () => {
+    const esperado = {
+        "i-v-vi-iv": "C G Am F", "vi-iv-i-v": "Am F C G", "i-iv-v": "C F G", "i-vi-iii-vii": "Am F C G",
+        "blues": "C7 F7 G7", "ii-v-i": "Dm7 G7 C7M", "bossa": "Dm7 G7 C7M A7", "samba": "C A7 Dm7 G7",
+        "mpb": "C7M Em7 Am7 Dm7 G7", "folk": "C F C G", "dorico": "Am7 D7", "soul": "C7M Am7 Dm7 G7",
+        "neo-soul": "F7M Em7 Am7(9) Dm7(9)", "flamenco": "Am G F E", "alegre": "C F G C",
+        "dramatica": "Am G F E7", "sonhadora": "F7M C7M Em7 Am7", "misteriosa": "Am B♭ Am E7"
+    };
+    igual(progressoes.map(p => p.id).sort(), Object.keys(esperado).sort());
+    for (const p of progressoes) {
+        igual(montarProgressao(catalogo, p, p.modo === "menor" ? "A" : "C").map(a => a.cifra).join(" "), esperado[p.id], p.id);
+    }
+});
+
+teste("algarismo minúsculo é acorde menor, e cada progressão está completa", () => {
+    for (const p of progressoes) {
+        verificar(["maior", "menor"].includes(p.modo) && p.nome && p.descricao && Array.isArray(p.estilos) && Array.isArray(p.sensacoes), p.id);
+        for (const a of p.acordes) {
+            const minusculo = a.grau.replace(/^[b#]/, "") === a.grau.replace(/^[b#]/, "").toLowerCase();
+            igual(minusculo, a.tipo.startsWith("menor"), `${p.id} ${a.grau}`);
+            verificar(a.compassos >= 1, p.id);
+        }
+    }
+});
+
+teste("tons menores são as relativas e voltam ao mesmo maior", () => {
+    igual(relativaMenor("C"), "A");
+    TONS.forEach(tom => igual(relativaMaior(relativaMenor(tom)), tom));
+    igual(fundamentalDoGrau("E", "III", "menor"), "G");
+    igual(fundamentalDoGrau("A", "bII", "menor"), "Bb");
+});
+
+teste("filtro por estilo e por sensação", () => {
+    verificar(categorias(progressoes, "estilos").includes("Bossa nova"));
+    igual(filtrarProgressoes(progressoes, { estilo: "Bossa nova", sensacao: "" }).map(p => p.id), ["bossa", "soul"]);
+    igual(filtrarProgressoes(progressoes, { estilo: "", sensacao: "Melancólica" }).map(p => p.id), ["i-vi-iii-vii"]);
+    igual(grausDaProgressao(progressoes.find(p => p.id === "neo-soul")), "IV7M–iii7–vi7(9)–ii7(9)");
+});
+
+teste("m7(9) sem espaço antes da pestana sobe uma oitava", () => {
+    const si = posicoesDoAcorde(catalogo, "B", "menor_nona");
+    verificar(si.some(p => p.id === "la-menor-nona-14"));
+    verificar(posicoesDoAcorde(catalogo, "D", "menor_nona")[0].casas.join() === ",5,3,5,5,");
 });
 
 teste("a escolha da pessoa é respeitada", () => {
@@ -215,11 +266,13 @@ const escolher = (select, valor) => { select.value = valor; select.dispatchEvent
 teste("tela de progressões: tom, posição e metrônomo", async () => {
     const motor = new MotorMetronomo(contextoFalso);
     const tela = await montar("tela-progressoes", { dados: { catalogo, progressoes }, motor });
-    await ate(() => tela.querySelectorAll("svg").length === 3, "diagramas não apareceram");
-    igual(cifras(tela), ["C", "F", "G7"]);
+    await ate(() => tela.querySelectorAll("svg").length === 4, "diagramas não apareceram");
+    igual(cifras(tela), ["C", "G", "Am", "F"]);
+    escolher(tela.refs.progressao, "i-iv-v");
+    await ate(() => cifras(tela).join() === "C,F,G", `progressão não trocou: ${cifras(tela)}`);
 
     escolher(tela.refs.tom, "D");
-    await ate(() => cifras(tela).join() === "D,G,A7", `tom não trocou: ${cifras(tela)}`);
+    await ate(() => cifras(tela).join() === "D,G,A", `tom não trocou: ${cifras(tela)}`);
     igual(tela.refs.tom.value, "D");
 
     const rotulo = () => tela.querySelector("diagrama-acorde .posicao").textContent;
@@ -242,6 +295,28 @@ teste("tela de progressões: tom, posição e metrônomo", async () => {
     verificar(!motor.tocando && !tela.querySelector(".acorde.atual, .acorde.proximo"), "não parou");
 });
 
+teste("tela de progressões: filtros, tom menor relativo e cópia", async () => {
+    const tela = await montar("tela-progressoes", { dados: { catalogo, progressoes }, motor: new MotorMetronomo(contextoFalso) });
+    escolher(tela.refs.tom, "G");
+    escolher(tela.refs.sensacao, "Melancólica");
+    await ate(() => cifras(tela).join() === "Em,C,G,D", `relativa menor: ${cifras(tela)}`);
+    igual(tela.refs.tom.value, "E");
+    igual(tela.refs.tom.selectedOptions[0].textContent.trim(), "Em");
+    igual(tela.refs.progressao.options.length, 1);
+
+    escolher(tela.refs.estilo, "Bossa nova");          // não há bossa melancólica: solta a sensação
+    await ate(() => cifras(tela)[0] === "Am7", `bossa em Sol: ${cifras(tela)}`);
+    igual([tela.refs.estilo.value, tela.refs.sensacao.value, tela.refs.tom.value], ["Bossa nova", "", "G"]);
+    igual(tela.refs.progressao.options.length, 2);
+
+    let copiado = null;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async texto => { copiado = texto; } } });
+    tela.refs.copiar.click();
+    await ate(() => tela.refs.copiar.textContent.includes("Copiado"), "não confirmou a cópia");
+    igual(copiado, "Am7 – D7 – G7M – E7");
+    delete navigator.clipboard;
+});
+
 teste("o metrônomo troca de compasso e para ao sair da tela", async () => {
     const motor = new MotorMetronomo(contextoFalso);
     const tela = await montar("tela-progressoes", { dados: { catalogo, progressoes }, motor });
@@ -259,7 +334,7 @@ teste("o metrônomo troca de compasso e para ao sair da tela", async () => {
 
 teste("tela de acordes mostra todos os tipos e troca a tônica", async () => {
     const tela = await montar("tela-acordes", { dados: { catalogo } });
-    igual(tela.querySelectorAll(".grupo").length, 5);
+    igual(tela.querySelectorAll(".grupo").length, Object.keys(TIPOS).length);
     const total = tom => Object.keys(TIPOS).reduce((s, t) => s + posicoesDoAcorde(catalogo, tom, t).length, 0);
     await ate(() => tela.querySelectorAll("svg").length === total("C"), "diagramas incompletos");
     escolher(tela.refs.tom, "F#");

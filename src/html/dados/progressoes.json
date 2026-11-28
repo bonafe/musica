@@ -1,14 +1,9 @@
 [
   {
-    "id": "i-iv-v", "nome": "I – IV – V", "descricao": "A base do rock, do blues e de muita música popular.",
-    "acordes": [
-      { "grau": "I", "tipo": "maior", "compassos": 2 },
-      { "grau": "IV", "tipo": "maior", "compassos": 1 },
-      { "grau": "V", "tipo": "setima", "compassos": 1 }
-    ]
-  },
-  {
-    "id": "i-v-vi-iv", "nome": "I – V – vi – IV", "descricao": "A sequência mais comum do pop.",
+    "id": "i-v-vi-iv", "nome": "Pop clássico", "modo": "maior",
+    "estilos": ["Pop", "Sertanejo", "Reggae"],
+    "sensacoes": [],
+    "descricao": "Cantável e envolvente. O que separa o pop do sertanejo e do reggae é a levada.",
     "acordes": [
       { "grau": "I", "tipo": "maior", "compassos": 1 },
       { "grau": "V", "tipo": "maior", "compassos": 1 },
@@ -17,11 +12,203 @@
     ]
   },
   {
-    "id": "ii-v-i", "nome": "ii – V – I", "descricao": "A cadência da bossa nova e do jazz.",
+    "id": "vi-iv-i-v", "nome": "Pop romântico", "modo": "maior",
+    "estilos": ["Pop"],
+    "sensacoes": ["Romântica", "Nostálgica"],
+    "descricao": "Os mesmos acordes do pop clássico, começando pelo relativo menor.",
+    "acordes": [
+      { "grau": "vi", "tipo": "menor", "compassos": 1 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 },
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "i-iv-v", "nome": "Rock clássico", "modo": "maior",
+    "estilos": ["Rock"],
+    "sensacoes": [],
+    "descricao": "Direto e energético: os três acordes maiores do tom.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 2 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "i-vi-iii-vii", "nome": "Rock alternativo", "modo": "menor",
+    "estilos": ["Rock alternativo"],
+    "sensacoes": ["Melancólica"],
+    "descricao": "Intensa e melancólica, muito usada em baladas.",
+    "acordes": [
+      { "grau": "i", "tipo": "menor", "compassos": 1 },
+      { "grau": "VI", "tipo": "maior", "compassos": 1 },
+      { "grau": "III", "tipo": "maior", "compassos": 1 },
+      { "grau": "VII", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "blues", "nome": "Blues", "modo": "maior",
+    "estilos": ["Blues"],
+    "sensacoes": [],
+    "descricao": "Os três graus com sétima: tensão e resolução. É o material do blues, não a forma de 12 compassos.",
+    "acordes": [
+      { "grau": "I", "tipo": "setima", "compassos": 1 },
+      { "grau": "IV", "tipo": "setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "ii-v-i", "nome": "Jazz tradicional", "modo": "maior",
+    "estilos": ["Jazz"],
+    "sensacoes": [],
+    "descricao": "Sofisticada e conclusiva.",
     "acordes": [
       { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
       { "grau": "V", "tipo": "setima", "compassos": 1 },
       { "grau": "I", "tipo": "setima_maior", "compassos": 2 }
+    ]
+  },
+  {
+    "id": "bossa", "nome": "Bossa nova", "modo": "maior",
+    "estilos": ["Bossa nova"],
+    "sensacoes": [],
+    "descricao": "Harmonia rica e circular: o VI7 puxa de volta para o ii.",
+    "acordes": [
+      { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 },
+      { "grau": "I", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "VI", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "samba", "nome": "Samba", "modo": "maior",
+    "estilos": ["Samba"],
+    "sensacoes": [],
+    "descricao": "Movimento contínuo de cadências.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "VI", "tipo": "setima", "compassos": 1 },
+      { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "mpb", "nome": "MPB", "modo": "maior",
+    "estilos": ["MPB"],
+    "sensacoes": [],
+    "descricao": "Suave e elaborada.",
+    "acordes": [
+      { "grau": "I", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "iii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "vi", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "folk", "nome": "Folk", "modo": "maior",
+    "estilos": ["Folk"],
+    "sensacoes": [],
+    "descricao": "Simples e acústica.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 },
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "dorico", "nome": "Vamp dórico", "modo": "menor",
+    "estilos": ["Funk americano", "Música modal"],
+    "sensacoes": [],
+    "descricao": "Repetitiva e aberta, sem resolução tonal forte. Em Ré: Dm7 e G7.",
+    "acordes": [
+      { "grau": "i", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "IV", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "soul", "nome": "Soul e R&B", "modo": "maior",
+    "estilos": ["Soul / R&B", "MPB", "Jazz", "Bossa nova"],
+    "sensacoes": ["Romântica"],
+    "descricao": "Quente e suave.",
+    "acordes": [
+      { "grau": "I", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "vi", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "ii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "neo-soul", "nome": "Neo-soul", "modo": "maior",
+    "estilos": ["Neo-soul"],
+    "sensacoes": [],
+    "descricao": "Atmosférica e colorida, com nonas.",
+    "acordes": [
+      { "grau": "IV", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "iii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "vi", "tipo": "menor_nona", "compassos": 1 },
+      { "grau": "ii", "tipo": "menor_nona", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "flamenco", "nome": "Flamenco", "modo": "menor",
+    "estilos": ["Flamenco"],
+    "sensacoes": ["Dramática"],
+    "descricao": "A cadência andaluza: descida dramática até o V.",
+    "acordes": [
+      { "grau": "i", "tipo": "menor", "compassos": 1 },
+      { "grau": "VII", "tipo": "maior", "compassos": 1 },
+      { "grau": "VI", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "alegre", "nome": "Ida e volta", "modo": "maior",
+    "estilos": [],
+    "sensacoes": ["Alegre"],
+    "descricao": "Sensação de movimento e chegada.",
+    "acordes": [
+      { "grau": "I", "tipo": "maior", "compassos": 1 },
+      { "grau": "IV", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "maior", "compassos": 1 },
+      { "grau": "I", "tipo": "maior", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "dramatica", "nome": "Descida com tensão", "modo": "menor",
+    "estilos": [],
+    "sensacoes": ["Dramática"],
+    "descricao": "A tensão cresce até o V7, que pede a volta à tônica.",
+    "acordes": [
+      { "grau": "i", "tipo": "menor", "compassos": 1 },
+      { "grau": "VII", "tipo": "maior", "compassos": 1 },
+      { "grau": "VI", "tipo": "maior", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "sonhadora", "nome": "Contemplativa", "modo": "maior",
+    "estilos": [],
+    "sensacoes": ["Sonhadora"],
+    "descricao": "Delicada e introspectiva.",
+    "acordes": [
+      { "grau": "IV", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "I", "tipo": "setima_maior", "compassos": 1 },
+      { "grau": "iii", "tipo": "menor_setima", "compassos": 1 },
+      { "grau": "vi", "tipo": "menor_setima", "compassos": 1 }
+    ]
+  },
+  {
+    "id": "misteriosa", "nome": "Sombria", "modo": "menor",
+    "estilos": [],
+    "sensacoes": ["Misteriosa"],
+    "descricao": "Mistura o segundo grau abaixado, do modo frígio, com o V7 do menor harmônico.",
+    "acordes": [
+      { "grau": "i", "tipo": "menor", "compassos": 1 },
+      { "grau": "bII", "tipo": "maior", "compassos": 1 },
+      { "grau": "i", "tipo": "menor", "compassos": 1 },
+      { "grau": "V", "tipo": "setima", "compassos": 1 }
     ]
   }
 ]

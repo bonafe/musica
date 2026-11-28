@@ -29,7 +29,14 @@ footer { font-size: .75rem; color: var(--texto-fraco); text-align: center; }
 tela-progressoes, tela-acordes { display: block; }
 .escolhas { display: flex; flex-wrap: wrap; gap: .8rem; }
 .escolhas label { display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: var(--texto-fraco); }
-.escolhas select { font-size: 1.05rem; }
-.descricao { color: var(--texto-fraco); }
+.escolhas select { font-size: 1.05rem; width: 100%; text-overflow: ellipsis; }
+.escolhas + .escolhas { margin-top: .6rem; }
+.escolhas label { flex: 1 1 8rem; min-width: 0; }
+.escolhas label.larga { flex: 4 1 14rem; }
+.cifras { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+.cifras strong { font-size: 1.1rem; min-width: 0; }
+.cifras .botao { flex: none; }
+.descricao small { display: block; font-size: .75rem; }
+.descricao { color: var(--texto-fraco); font-size: .9rem; margin: .6rem 0; }
 .grade { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .cartao { background: var(--fundo-cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 12px; padding: .5rem; }

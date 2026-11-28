@@ -31,7 +31,7 @@ export function pestanaDe(casas, dedos) {
     return null;
 }
 
-const rotuloMovel = (modelo, casa) => `modelo de ${modelo === "E" ? "Mi" : "Lá"} · ${casa}ª casa`;
+const rotuloMovel = (forma, casas) => `${forma.rotulo ?? `modelo de ${forma.modelo === "E" ? "Mi" : "Lá"}`} · ${casaDaMao(casas)}ª casa`;
 
 /**
  * Todas as posições de um acorde: abertas primeiro, depois da pestana do braço para cima.
@@ -54,12 +54,12 @@ export function posicoesDoAcorde(catalogo, fundamental, tipo) {
         .filter(forma => forma.tipo === tipo)
         .flatMap(forma => {
             const cordaTonica = forma.modelo === "E" ? 0 : 1;
-            const base = (alvo - AFINACAO[cordaTonica] % 12 + 12) % 12;
-            if (base === 0) return [];          // na casa 0 vale a forma aberta
-            return [{
-                id: `${forma.id}-${base}`, aberta: false, rotulo: rotuloMovel(forma.modelo, base),
-                casas: forma.casas.map(casa => casa === null ? null : casa + base), dedos: [...forma.dedos]
-            }];
+            let base = (alvo - AFINACAO[cordaTonica] % 12 + 12) % 12;
+            const recuo = Math.min(...forma.casas.filter(casa => casa !== null));      // 0 ou negativo
+            if (base === 0 && recuo === 0) return [];          // na casa 0 vale a forma aberta
+            if (base + recuo < 1) base += 12;                  // não cabe antes da pestana: uma oitava acima
+            const casas = forma.casas.map(casa => casa === null ? null : casa + base);
+            return [{ id: `${forma.id}-${base}`, aberta: false, rotulo: rotuloMovel(forma, casas), casas, dedos: [...forma.dedos] }];
         });
 
     // sort é estável: na mesma casa, a forma móvel (completa) vem antes da fixa reduzida

@@ -31,6 +31,12 @@ export function intervalo(nota, graus, semitons) {
 
 export const formatarNota = nota => nota.replace(/b/g, "♭").replace(/#/g, "♯");
 
+export const relativaMenor = tom => intervalo(tom, 5, 9);
+export const relativaMaior = tom => intervalo(tom, 2, 3);
+
+/** Tônicas dos tons menores: as relativas dos tons maiores, a partir de Dó. */
+export const TONS_MENORES = TONS.map(relativaMenor).sort((a, b) => classe(a) - classe(b));
+
 export function nomeDaNota(nota) {
     const { letra, acidentes } = separar(nota);
     const sufixo = ["dobrado bemol", "bemol", "", "sustenido", "dobrado sustenido"][acidentes + 2];
