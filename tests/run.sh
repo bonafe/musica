@@ -15,9 +15,11 @@ tools/gerar_precache.py --check || exit 1
 PORTA="${PORTA:-8792}"
 PORTA_DEPURACAO="${PORTA_DEPURACAO:-9335}"
 PERFIL=$(mktemp -d)
+tests/gerar_som.py "$PERFIL/corda.wav" || exit 1
 python3 -m http.server "$PORTA" >/dev/null 2>&1 &
 SERVIDOR=$!
 "$CHROME" --headless=new --no-sandbox --disable-gpu --autoplay-policy=no-user-gesture-required --user-data-dir="$PERFIL" \
+    --use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture="$PERFIL/corda.wav" \
     --remote-debugging-port="$PORTA_DEPURACAO" "http://localhost:$PORTA/tests/" >/dev/null 2>&1 &
 NAVEGADOR=$!
 trap 'kill $SERVIDOR $NAVEGADOR 2>/dev/null; wait $NAVEGADOR 2>/dev/null; rm -rf "$PERFIL"' EXIT

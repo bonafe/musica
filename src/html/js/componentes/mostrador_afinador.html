@@ -1,0 +1,14 @@
+<figure class="mostrador" data-class='{"vazio":"vazio","apagado":"apagado","afinada":"afinada","baixa":"baixa","alta":"alta"}'>
+    <div class="desenho" data-ref="desenho"></div>
+    <div class="leitura">
+        <p class="nota"><span class="letra">{{ nota }}</span><sub>{{ oitava }}</sub></p>
+        <p class="nome">{{ nome }}</p>
+        <p class="medida">{{ medida }}</p>
+        <p class="aviso" aria-live="polite">{{ aviso }}</p>
+    </div>
+    <ol class="cordas" aria-label="Cordas soltas na afinação padrão">
+        <template data-for="c in cordas : id">
+            <li data-class='{"tocada":"c.tocada"}' data-bind='{"aria-current":"c.atual"}'><small>{{ c.numero }}</small>{{ c.nota }}</li>
+        </template>
+    </ol>
+</figure>

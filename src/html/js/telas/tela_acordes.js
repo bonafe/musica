@@ -1,10 +1,11 @@
 import { ReactiveComponent } from "../../vendor/ultima/reactive_component.js";
 import "../componentes/diagrama_acorde.js";
+import "../componentes/controle_afinador.js";
 import { TONS, formatarNota } from "../dominio/notas.js";
 import { TIPOS, cifra, nomeDoAcorde } from "../dominio/acordes.js";
 import { posicoesDoAcorde } from "../dominio/formas.js";
 
-/** <tela-acordes>: todas as posições de uma tônica, por tipo. Recebe `dados` { catalogo }. */
+/** <tela-acordes>: todas as posições de uma tônica, por tipo. Recebe `dados` { catalogo } e `escuta`. */
 export class TelaAcordes extends ReactiveComponent {
     constructor() {
         super({ templateUrl: "tela_acordes.html", shadowDom: false }, import.meta.url);
@@ -12,6 +13,7 @@ export class TelaAcordes extends ReactiveComponent {
 
     onLoad() {
         super.onLoad();
+        this.refs.afinador.escuta = this.escuta;
         this.#mostrar("C");
     }
 

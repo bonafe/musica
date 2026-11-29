@@ -1,5 +1,10 @@
 # Mudanças
 
+## Versão 3
+
+- Afinador pelo microfone, com mostrador de ponteiro, nota, desvio em cents e destaque da corda solta.
+- Afinador compacto no rodapé das telas de progressões e de acordes.
+
 ## Versão 2
 
 - Repertório de 18 progressões, com filtro por estilo e por sensação.

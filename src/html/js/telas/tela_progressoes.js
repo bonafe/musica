@@ -1,13 +1,14 @@
 import { ReactiveComponent } from "../../vendor/ultima/reactive_component.js";
 import "../componentes/sequencia_acordes.js";
 import "../componentes/controle_metronomo.js";
+import "../componentes/controle_afinador.js";
 import { TONS, TONS_MENORES, formatarNota, relativaMenor, relativaMaior } from "../dominio/notas.js";
 import { montarProgressao, acordeNoCompasso, categorias, filtrarProgressoes, grausDaProgressao } from "../dominio/progressoes.js";
 
 const COPIAR = "Copiar";
 const opcoes = valores => valores.map(id => ({ id, nome: id }));
 
-/** <tela-progressoes>: recebe `dados` { catalogo, progressoes } e `motor`; liga sequência e metrônomo. */
+/** <tela-progressoes>: recebe `dados` { catalogo, progressoes }, `motor` e `escuta`; liga sequência, metrônomo e afinador. */
 export class TelaProgressoes extends ReactiveComponent {
     #referencia = "C";      // tom maior de referência: nos tons menores aparece a relativa (C ↔ Am)
     #filtro = { estilo: "", sensacao: "" };
@@ -23,6 +24,7 @@ export class TelaProgressoes extends ReactiveComponent {
     onLoad() {
         super.onLoad();
         this.refs.metronomo.motor = this.motor;
+        this.refs.afinador.escuta = this.escuta;
         this.#progressao = this.dados.progressoes[0];
         this.#montar();
     }

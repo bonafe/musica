@@ -1,4 +1,4 @@
-controle-metronomo { display: block; position: sticky; bottom: 0; margin-top: .8rem; }
+controle-metronomo { display: block; }
 .metronomo {
     background: var(--fundo-cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 14px;
     padding: .5rem .8rem; box-shadow: 0 -2px 12px rgb(0 0 0 / .18);

@@ -4,12 +4,13 @@ Spec viva: mudou comportamento, atualize a seção no mesmo commit.
 
 ## 1. O que é
 
-App que mostra progressões no violão: diagramas clássicos do braço, montados na hora, lado a lado em sequência, com metrônomo. **A coerência com as boas práticas do violão vem antes de qualquer outra coisa.**
+App que mostra progressões no violão: diagramas clássicos do braço, montados na hora, lado a lado em sequência, com metrônomo, e um afinador pelo microfone. **A coerência com as boas práticas do violão vem antes de qualquer outra coisa.**
 
 ## 2. Telas
 
-- **Progressões** (`#/`): filtra por estilo e sensação, escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo, e permite copiar as cifras.
-- **Acordes** (`#/acordes`): todas as posições de uma tônica, por tipo, para estudo e conferência no violão.
+- **Progressões** (`#/`): filtra por estilo e sensação, escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo e afinador, e permite copiar as cifras.
+- **Acordes** (`#/acordes`): todas as posições de uma tônica, por tipo, para estudo e conferência no violão, com o afinador à mão.
+- **Afinador** (`#/afinador`): ouve pelo microfone e mostra a nota e o quanto ela está baixa ou alta (§9 e §10).
 
 ## 3. Som
 
@@ -85,17 +86,51 @@ A pessoa pode alternar a posição de cada acorde; a escolha vale até trocar de
 - Com o metrônomo ligado, o acorde atual fica destacado e o próximo é sinalizado.
 - Para ao trocar de tela, de progressão, de tom ou de compasso, e ao esconder a aba.
 
-## 9. Dados e offline
+## 9. Escuta
+
+A base para tudo o que usa o microfone, em camadas que só conhecem a de baixo:
+
+| Camada | Onde | Faz |
+|---|---|---|
+| captura | `js/audio/captura_microfone.js` + `worklet_captura.js` | único acesso ao microfone; entrega blocos de amostras |
+| escuta | `js/audio/escuta.js` | monta as janelas de cada analisador e emite os resultados |
+| análise | `js/dominio/sinal/` | funções puras sobre amostras |
+| interpretação | `js/dominio/` (hoje `afinacao.js`) | transforma resultados em informação musical |
+| tela | `<controle-afinador>` e `<mostrador-afinador>`, colocados pelas telas | liga a escuta e desenha |
+
+- Analisador: `{ nome, janela(taxa) → { tamanho, salto }, analisar(amostras, taxa) }`. A tela entrega à escuta os que precisa; cada um recebe janelas do seu tamanho e emite um evento com o seu nome.
+- Todo evento traz `tempo`, em segundos de som ouvido. Nenhuma amostra é descartada.
+- O som chega sem cancelamento de eco, redução de ruído ou ganho automático, que distorcem o instrumento.
+- O microfone só liga a pedido da pessoa e é solto ao desligar, trocar de tela ou esconder a aba. Nada é gravado nem enviado.
+
+Detectar acordes ou trocas de acorde (ainda não existe) entra como novos analisadores e uma nova interpretação, sem mudar captura, escuta ou afinador. Para casar com o metrônomo, `tempo` ainda precisará ser relacionado ao relógio de áudio dele.
+
+## 10. Afinador
+
+- Inteiro na aba Afinador; compacto, no rodapé, em Progressões (acima do metrônomo) e Acordes: ponteiro, nota e direção, sem cordas nem medidas.
+- Em cada tela o microfone é ligado a pedido; trocar de tela desliga. Parar o metrônomo ou trocar de progressão ou tom não desliga.
+- Afinação padrão, temperamento igual, Lá = 440 Hz.
+- Cromático: mostra a nota mais próxima do som, com cifra, nome, oitava, desvio em cents e frequência. Quando a nota é a de uma corda solta, a corda é destacada. **Não adivinha qual corda a pessoa quer afinar:** uma corda a mais de meio semitom do alvo aparece como a nota vizinha, e a tela orienta a conferir o nome antes de girar a tarraxa.
+- Mostrador de ponteiro de −50 a +50 cents. Afinada: até 5 cents para cada lado. A direção vai em texto e símbolo (♭ aperte, ♯ afrouxe, ✓), não só em cor.
+- Altura pelo método YIN, de 65 Hz a 1400 Hz, em janelas de cerca de 85 ms com metade de sobreposição.
+- Silêncio e ruído não viram nota, nem estalos: o som precisa se manter pela janela inteira. Um salto isolado é ignorado (a nota nova precisa de quatro leituras seguidas, cerca de 0,2 s), a leitura é suavizada pela mediana e a última nota fica apagada na tela por 1,5 s.
+- Com o metrônomo ligado, o clique sozinho não vira nota (D-8). Limites vistos em simulação: com a corda muito fraca, ou com o clique ressoando no ambiente em 6/8 a partir de 160 BPM, ainda pode aparecer nota falsa. Falta conferir em aparelho real.
+
+## 11. Dados e offline
 
 Não há banco local nesta versão: nada é criado pela pessoa. O catálogo é versionado no repositório. O app funciona offline depois do primeiro acesso.
 
-## 10. Decisões
+## 12. Decisões
 
 - **D-1 — Acordes híbridos.** Teoria calculada, formas curadas. Alternativas: catálogo completo (centenas de entradas, erro fácil) e cálculo total (posições incomuns e dedilhado ruim).
 - **D-2 — SVG desenhado em JavaScript.** O `data-for` do UltimaJS depende de `<template>` HTML e não funciona dentro de SVG.
 - **D-3 — Duração em compassos**, não em tempos, para a troca de acorde acompanhar o compasso escolhido.
 - **D-4 — Graus relativos ao modo.** Em tom menor escreve-se i–VI–III–VII, como na prática; a alternativa (sempre relativos à escala maior) obrigaria a escrever i–♭VI–♭III–♭VII.
+- **D-5 — Captura por AudioWorklet.** Entrega todas as amostras, o que a detecção de ataques e trocas vai exigir. O `AnalyserNode`, mais simples e suficiente só para afinar, é lido por amostragem e pula trechos.
+- **D-6 — YIN escrito no app.** É curto, testável e evita dependência. A análise roda na thread da página; se pesar, vai para um Web Worker dentro da escuta.
+- **D-7 — Afinador cromático primeiro.** É o modo tradicional. Escolher a corda-alvo, que resolve a limitação do §10, fica para depois.
+- **D-8 — O clique é descartado na análise.** Duas defesas: a janela precisa se sustentar (barra o clique seco em qualquer andamento) e a nota nova precisa de 4 leituras (barra quase toda ressonância curta). Só a segunda falhava em 6/8 rápido, em que há clique em toda janela. Alternativas: trocar o som do clique por ruído (muda o metrônomo) ou ignorar os instantes do clique (exige alinhar os relógios).
 
-## 11. Fora desta versão
+## 13. Fora desta versão
 
-Criar e salvar progressões, som dos acordes, batidas e dedilhados, afinador, modo canhoto, tensões além da nona no m7(9), meio-diminutos e diminutos (logo, o campo harmônico completo), forma do blues de 12 compassos, filtro por dificuldade ou por tipo de cadência.
+Criar e salvar progressões, som dos acordes, batidas e dedilhados, escolher a corda no afinador, afinações alternativas, Lá de referência ajustável, detecção de acordes e de trocas, modo canhoto, tensões além da nona no m7(9), meio-diminutos e diminutos (logo, o campo harmônico completo), forma do blues de 12 compassos, filtro por dificuldade ou por tipo de cadência.

@@ -6,7 +6,7 @@ Guia para agentes de IA (Claude, Codex, Gemini etc.) e pessoas que trabalham nes
 
 Aplicativo de violão. PWA mobile-first, em português, que funciona offline.
 
-Mostra progressões no violão: diagramas de acordes em sequência, com metrônomo. **A coerência com as boas práticas do violão é o requisito principal.** O domínio está em `docs/especificacao.md`; este arquivo é só o mapa de arquitetura e convenções.
+Mostra progressões no violão: diagramas de acordes em sequência, com metrônomo, e tem um afinador pelo microfone. **A coerência com as boas práticas do violão é o requisito principal.** O domínio está em `docs/especificacao.md`; este arquivo é só o mapa de arquitetura e convenções.
 
 ## Princípios
 
@@ -25,9 +25,11 @@ src/html/                   o app (PWA)
   css/  icons/
   dados/                    catálogo de formas e progressões (JSON)
   js/dominio/               teoria, formas, regras do violão, progressões, compasso (puro)
-  js/audio/                 motor do metrônomo (Web Audio)
-  js/componentes/           <diagrama-acorde>, <sequencia-acordes>, <controle-metronomo>
-  js/telas/                 <tela-progressoes>, <tela-acordes>: ligam componentes e domínio
+  js/dominio/sinal/         análise de som (puro): janelas, altura, analisadores
+  js/audio/                 Web Audio: metrônomo, captura do microfone, escuta
+  js/componentes/           <diagrama-acorde>, <sequencia-acordes>, <controle-metronomo>,
+                            <mostrador-afinador>, <controle-afinador>
+  js/telas/                 <tela-progressoes>, <tela-acordes>, <tela-afinador>: ligam as partes
   js/db/                    ainda não existe; quando houver dado da pessoa, só ele fala com o banco
   vendor/ultima/            cópia do UltimaJS
 docs/especificacao.md       spec viva
@@ -75,6 +77,7 @@ Service worker, microfone e outras APIs sensíveis exigem `localhost` ou HTTPS: 
 
 - Algoritmos e regras de negócio são funções puras em `js/dominio/`, testáveis sem DOM.
 - Captura de hardware (microfone, sensores etc.) fica isolada em módulo próprio e entra nos componentes por injeção.
+- Função nova que ouve o violão entra como analisador da escuta (spec §9), sem outro acesso ao microfone.
 
 ## Dados
 

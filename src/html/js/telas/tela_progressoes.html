@@ -38,4 +38,7 @@
     <button type="button" class="botao" data-ref="copiar" title="Copiar acordes" data-on='{"click":"copiar"}'>{{ rotuloCopiar }}</button>
 </div>
 <sequencia-acordes data-ref="sequencia" data-on='{"alternar-posicao":"alternarPosicao"}'></sequencia-acordes>
-<controle-metronomo data-ref="metronomo" data-on='{"tempo":"aoTempo","parado":"aoParar"}'></controle-metronomo>
+<div class="rodape-fixo">
+    <controle-afinador compacto data-ref="afinador"></controle-afinador>
+    <controle-metronomo data-ref="metronomo" data-on='{"tempo":"aoTempo","parado":"aoParar"}'></controle-metronomo>
+</div>

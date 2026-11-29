@@ -1,0 +1,35 @@
+mostrador-afinador { display: block; }
+.mostrador {
+    margin: 0 auto; max-width: 360px; padding: .6rem; text-align: center;
+    background: var(--fundo-cartao); color: var(--texto); border: 2px solid var(--borda); border-radius: 14px;
+}
+.mostrador.afinada { border-color: var(--certo); }
+.mostrador svg { display: block; width: 100%; height: auto; }
+.mostrador .trilho { fill: none; stroke: var(--borda); stroke-width: 4; }
+.mostrador .faixa-certa { fill: none; stroke: var(--certo); stroke-width: 10; }
+.mostrador .marca { stroke: var(--traco); stroke-width: 1.5; }
+.mostrador .numero { fill: var(--texto-fraco); font-size: 10px; text-anchor: middle; }
+.mostrador .sinal { fill: var(--texto-fraco); font-size: 22px; text-anchor: middle; }
+.mostrador .ponteiro { stroke: var(--destaque); stroke-width: 3.5; stroke-linecap: round; transition: transform .12s linear; }
+.mostrador .eixo { fill: var(--destaque); }
+.mostrador.afinada .ponteiro { stroke: var(--certo); }
+.mostrador.afinada .eixo { fill: var(--certo); }
+.mostrador.vazio .ponteiro { opacity: .3; }
+.mostrador.vazio .letra { color: var(--borda); }
+.mostrador.apagado .ponteiro, .mostrador.apagado .leitura { opacity: .5; }
+.mostrador p { margin: 0; min-height: 1.4em; }
+.mostrador .nota { line-height: 1; }
+.mostrador .letra { font-size: 4.5rem; font-weight: 800; }
+.mostrador sub { font-size: 1.2rem; color: var(--texto-fraco); }
+.mostrador .medida { font-size: .85rem; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
+.mostrador .aviso { font-size: 1.2rem; font-weight: 700; margin-top: .2rem; }
+.mostrador.afinada .letra, .mostrador.afinada .aviso { color: var(--certo); }
+.mostrador .cordas { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.mostrador li { padding: .25rem 0; border: 1px solid var(--borda); border-radius: 8px; font-size: 1.1rem; font-weight: 700; }
+.mostrador li small { display: block; font-size: .7rem; font-weight: 400; color: var(--texto-fraco); }
+.mostrador li.tocada { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+.mostrador.afinada li.tocada { background: var(--certo); border-color: var(--certo); }
+.mostrador li.tocada small { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+    .mostrador .ponteiro { transition: none; }
+}

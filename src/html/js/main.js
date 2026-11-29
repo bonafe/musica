@@ -1,12 +1,16 @@
 import { VERSAO_APP } from "./versao.js";
 import { MotorMetronomo } from "./audio/motor_metronomo.js";
+import { CapturaMicrofone } from "./audio/captura_microfone.js";
+import { Escuta } from "./audio/escuta.js";
 import "./telas/tela_progressoes.js";
 import "./telas/tela_acordes.js";
+import "./telas/tela_afinador.js";
 
-const ROTAS = { "#/": "tela-progressoes", "#/acordes": "tela-acordes" };
+const ROTAS = { "#/": "tela-progressoes", "#/acordes": "tela-acordes", "#/afinador": "tela-afinador" };
 
 const conteudo = document.querySelector("main");
 const motor = new MotorMetronomo();
+const escuta = new Escuta(new CapturaMicrofone());
 const carregar = async arquivo => {
     const resposta = await fetch(new URL(`../dados/${arquivo}`, import.meta.url));
     if (!resposta.ok) throw new Error(`${resposta.status} ${arquivo}`);
@@ -15,8 +19,8 @@ const carregar = async arquivo => {
 
 function navegar(dados) {
     const rota = ROTAS[location.hash] ? location.hash : "#/";
-    // trocar a tela desconecta o metrônomo, que para sozinho
-    conteudo.replaceChildren(Object.assign(document.createElement(ROTAS[rota]), { dados, motor }));
+    // trocar a tela desconecta o metrônomo e o afinador, que param sozinhos
+    conteudo.replaceChildren(Object.assign(document.createElement(ROTAS[rota]), { dados, motor, escuta }));
     document.querySelectorAll("nav a").forEach(a => {
         if (a.getAttribute("href") === rota) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");

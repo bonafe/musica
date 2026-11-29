@@ -9,6 +9,14 @@ import { geometriaDoDiagrama, descreverPosicao, LARGURA, RAIO } from "../src/htm
 import { MotorMetronomo } from "../src/html/js/audio/motor_metronomo.js";
 import "../src/html/js/telas/tela_progressoes.js";
 import "../src/html/js/telas/tela_acordes.js";
+import "../src/html/js/telas/tela_afinador.js";
+import { detectarAltura, nivel, sustentacao } from "../src/html/js/dominio/sinal/altura.js";
+import { Janelas } from "../src/html/js/dominio/sinal/janelas.js";
+import { criarAnalisadorDeAltura } from "../src/html/js/dominio/sinal/analisador_altura.js";
+import { lerNota, situacaoDaAfinacao, cordaSolta, frequenciaDoMidi, Estabilizador } from "../src/html/js/dominio/afinacao.js";
+import { CapturaMicrofone, RESTRICOES } from "../src/html/js/audio/captura_microfone.js";
+import { Escuta } from "../src/html/js/audio/escuta.js";
+import { anguloDoPonteiro, marcas, LARGURA as LARGURA_DO_MOSTRADOR, ALTURA as ALTURA_DO_MOSTRADOR } from "../src/html/js/componentes/geometria_mostrador.js";
 
 const testes = [];
 const teste = (nome, fn) => testes.push({ nome, fn });
@@ -254,7 +262,7 @@ teste("o motor agenda cliques no relógio de áudio e para de avisar ao parar", 
 // --- componentes ---
 
 const montar = async (tag, propriedades = {}) => {
-    document.querySelectorAll("tela-progressoes, tela-acordes").forEach(e => e.remove());
+    document.querySelectorAll("tela-progressoes, tela-acordes, tela-afinador").forEach(e => e.remove());
     const elemento = Object.assign(document.createElement(tag), propriedades);
     document.body.append(elemento);
     await elemento.whenLoaded();
@@ -266,7 +274,7 @@ const escolher = (select, valor) => { select.value = valor; select.dispatchEvent
 teste("tela de progressões: tom, posição e metrônomo", async () => {
     const motor = new MotorMetronomo(contextoFalso);
     const tela = await montar("tela-progressoes", { dados: { catalogo, progressoes }, motor });
-    await ate(() => tela.querySelectorAll("svg").length === 4, "diagramas não apareceram");
+    await ate(() => tela.querySelectorAll("diagrama-acorde svg").length === 4, "diagramas não apareceram");
     igual(cifras(tela), ["C", "G", "Am", "F"]);
     escolher(tela.refs.progressao, "i-iv-v");
     await ate(() => cifras(tela).join() === "C,F,G", `progressão não trocou: ${cifras(tela)}`);
@@ -281,7 +289,7 @@ teste("tela de progressões: tom, posição e metrônomo", async () => {
     await ate(() => rotulo() !== antes, "a posição não trocou");
 
     escolher(tela.refs.progressao, "i-v-vi-iv");
-    await ate(() => tela.querySelectorAll("svg").length === 4, "progressão não trocou");
+    await ate(() => tela.querySelectorAll("diagrama-acorde svg").length === 4, "progressão não trocou");
     igual(cifras(tela), ["D", "A", "Bm", "G"]);
 
     const metronomo = tela.querySelector("controle-metronomo");
@@ -336,10 +344,343 @@ teste("tela de acordes mostra todos os tipos e troca a tônica", async () => {
     const tela = await montar("tela-acordes", { dados: { catalogo } });
     igual(tela.querySelectorAll(".grupo").length, Object.keys(TIPOS).length);
     const total = tom => Object.keys(TIPOS).reduce((s, t) => s + posicoesDoAcorde(catalogo, tom, t).length, 0);
-    await ate(() => tela.querySelectorAll("svg").length === total("C"), "diagramas incompletos");
+    await ate(() => tela.querySelectorAll("diagrama-acorde svg").length === total("C"), "diagramas incompletos");
     escolher(tela.refs.tom, "F#");
     await ate(() => cifras(tela).length === total("F#") && cifras(tela).every(c => c.startsWith("F♯")), "tônica não trocou");
 });
+
+// --- escuta e afinador ---
+
+const desvio = (obtida, esperada) => 1200 * Math.log2(obtida / esperada);
+const comCents = (frequencia, cents) => frequencia * 2 ** (cents / 1200);
+
+/** Trecho sintético: harmônicos da fundamental mais ruído repetível. */
+function som(frequencia, { taxa = 48000, amostras = 4096, harmonicos = [1, .5, .3, .15], volume = .2, ruido = 0, inicio = 0 } = {}) {
+    let semente = 12345;
+    const aleatorio = () => (semente = (semente * 16807) % 2147483647) / 2147483647 * 2 - 1;
+    return Float32Array.from({ length: amostras }, (_, i) => volume * harmonicos.reduce(
+        (soma, a, h) => soma + a * Math.sin(2 * Math.PI * frequencia * (h + 1) * (i + inicio) / taxa + h), 0) + ruido * aleatorio());
+}
+
+const CORDAS_HZ = [82.41, 110, 146.83, 196, 246.94, 329.63];
+
+teste("a altura das seis cordas sai com erro menor que 1 cent", () => {
+    const erros = [];
+    for (const taxa of [44100, 48000]) {
+        for (const corda of CORDAS_HZ) {
+            for (const cents of [-40, -7, 0, 18, 45]) {
+                const real = comCents(corda, cents);
+                const altura = detectarAltura(som(real, { taxa }), taxa);
+                if (!altura || Math.abs(desvio(altura.frequencia, real)) > 1) erros.push(`${taxa} ${real.toFixed(2)}: ${altura?.frequencia}`);
+            }
+        }
+    }
+    igual(erros, []);
+});
+
+teste("a altura vale do Dó grave ao Mi agudo, com ruído e com fundamental fraca", () => {
+    const confere = (frequencia, opcoes, limite) => {
+        const altura = detectarAltura(som(frequencia, opcoes), 48000);
+        verificar(altura && Math.abs(desvio(altura.frequencia, frequencia)) <= limite, `${frequencia} Hz: veio ${altura?.frequencia}`);
+    };
+    for (const frequencia of [65.41, 73.42, 440, 659.26, 987.77, 1318.51]) confere(frequencia, {}, 3);
+    for (const corda of CORDAS_HZ) confere(corda, { ruido: .02 }, 3);
+    for (const corda of CORDAS_HZ) confere(corda, { harmonicos: [.25, 1, .3] }, 2);       // sem cair na oitava de cima
+});
+
+teste("silêncio, chiado e zumbido fraco não viram nota", () => {
+    const analisador = criarAnalisadorDeAltura();
+    igual(analisador.analisar(new Float32Array(4096), 48000).frequencia, null);
+    igual(analisador.analisar(som(60, { harmonicos: [1], volume: .002 }), 48000).frequencia, null);
+    igual(analisador.analisar(som(100, { harmonicos: [], ruido: .2 }), 48000).frequencia, null);
+    verificar(Math.abs(nivel(Float32Array.of(.5, -.5, .5, -.5)) - .5) < 1e-6);
+});
+
+teste("um estalo não conta como nota sustentada", () => {
+    const nota = som(220);
+    verificar(sustentacao(nota) > .8, `nota: ${sustentacao(nota)}`);
+    const estalo = nota.map((a, i) => i < 800 ? a : 0);
+    verificar(sustentacao(estalo) < .05, `estalo: ${sustentacao(estalo)}`);
+    igual(criarAnalisadorDeAltura().analisar(estalo, 48000).frequencia, null);
+    igual(sustentacao(new Float32Array(4096)), 0);
+});
+
+teste("a janela de análise acompanha a taxa de amostragem", () => {
+    const analisador = criarAnalisadorDeAltura();
+    for (const [taxa, esperado] of [[16000, 2048], [44100, 4096], [48000, 4096], [96000, 8192]]) {
+        const { tamanho } = analisador.janela(taxa);
+        igual(tamanho, esperado, `${taxa}:`);
+        const { frequencia } = analisador.analisar(som(82.41, { taxa, amostras: tamanho }), taxa);
+        verificar(Math.abs(desvio(frequencia, 82.41)) < 2, `${taxa}: ${frequencia}`);
+    }
+});
+
+teste("as janelas se sobrepõem sem perder amostras", () => {
+    const janelas = new Janelas(8, 4);
+    const prontas = [];
+    let proxima = 0;
+    for (const quantas of [3, 11, 1, 9]) {
+        janelas.acrescentar(Float32Array.from({ length: quantas }, () => proxima++), (j, lidas) => prontas.push([j[0], j.at(-1), lidas]));
+    }
+    igual(prontas, [[0, 7, 8], [4, 11, 12], [8, 15, 16], [12, 19, 20], [16, 23, 24]]);
+});
+
+teste("nota, oitava, cents e corda solta", () => {
+    const resumo = f => { const { nota, oitava, cents } = lerNota(f); return [nota, oitava, cents]; };
+    igual(resumo(440), ["A", 4, 0]);
+    igual(resumo(comCents(82.41, -20)), ["E", 2, -20]);
+    igual(resumo(261.63), ["C", 4, 0]);
+    igual(resumo(246.94), ["B", 3, 0]);
+    igual(CORDAS_HZ.map(f => cordaSolta(lerNota(f).midi)), [6, 5, 4, 3, 2, 1]);
+    igual(cordaSolta(69), null);
+    igual([-6, -5, 0, 5, 6].map(situacaoDaAfinacao), ["baixa", "afinada", "afinada", "afinada", "alta"]);
+    // na fronteira entre duas notas vale a que já estava na tela
+    igual(lerNota(frequenciaDoMidi(69.53), 69).midi, 69);
+    igual(lerNota(frequenciaDoMidi(69.53)).midi, 70);
+    igual(lerNota(frequenciaDoMidi(69.7), 69).midi, 70);
+});
+
+teste("o estabilizador ignora saltos isolados, segura a nota e depois a esquece", () => {
+    const estabilizador = new Estabilizador();
+    let tempo = 0;
+    const ouvir = f => estabilizador.atualizar(f, tempo += .05);
+    igual([ouvir(110), ouvir(110), ouvir(110)], [null, null, null]);   // três leituras não bastam
+    igual(ouvir(110).nota, "A");
+    igual([ouvir(220).oitava, ouvir(110).oitava], [2, 2]);       // oitava errada num quadro isolado
+    igual([ouvir(146.83), ouvir(146.83), ouvir(146.83)].map(l => l.nota), ["A", "A", "A"]);
+    igual(ouvir(146.83).nota, "D");                              // nota nova confirmada
+    igual(ouvir(null).presente, false);
+    tempo += 2;
+    igual(ouvir(null), null);
+});
+
+teste("o ponteiro para nas pontas e o mostrador cabe no desenho", () => {
+    igual([-80, -50, 0, 25, 50, 80].map(anguloDoPonteiro), [-60, -60, 0, 30, 60, 60]);
+    igual(marcas().length, 21);
+    verificar(marcas().every(({ de, ate }) => [de, ate].every(p => p.x >= 0 && p.x <= LARGURA_DO_MOSTRADOR && p.y >= 0 && p.y <= ALTURA_DO_MOSTRADOR)));
+});
+
+/** Microfone e áudio falsos para a captura de verdade. */
+function aparelhoFalso({ erro = null, espera = Promise.resolve() } = {}) {
+    const registro = { pedidos: [], faixasParadas: 0, contextosFechados: 0, nos: [] };
+    const faixa = Object.assign(new EventTarget(), { stop: () => registro.faixasParadas++ });
+    const captura = new CapturaMicrofone({
+        dispositivos: {
+            getUserMedia: async pedido => {
+                registro.pedidos.push(pedido);
+                await espera;
+                if (erro) throw Object.assign(new Error(erro), { name: erro });
+                return { getTracks: () => [faixa] };
+            }
+        },
+        criarContexto: () => ({
+            sampleRate: 48000, state: "running", destination: {},
+            resume() {}, close: async () => registro.contextosFechados++,
+            audioWorklet: { addModule: async () => {} },
+            createMediaStreamSource: () => ({ connect() {} })
+        }),
+        criarNo: () => { const no = { port: {}, connect() {} }; registro.nos.push(no); return no; }
+    });
+    const emitir = bloco => registro.nos.at(-1).port.onmessage?.({ data: bloco });
+    return { captura, registro, emitir, faixa };
+}
+
+teste("a captura pede o som cru, entrega blocos e solta o microfone", async () => {
+    const { captura, registro, emitir, faixa } = aparelhoFalso();
+    const blocos = [];
+    let encerrou = false;
+    await captura.iniciar({ aoBloco: (b, taxa) => blocos.push([b.length, taxa]), aoEncerrar: () => { encerrou = true; } });
+    igual(registro.pedidos, [RESTRICOES]);
+    igual(Object.values(RESTRICOES.audio), [false, false, false]);
+    emitir(new Float32Array(1024));
+    igual(blocos, [[1024, 48000]]);
+    faixa.dispatchEvent(new Event("ended"));
+    verificar(encerrou, "não avisou que o microfone sumiu");
+    captura.parar();
+    igual([registro.faixasParadas, registro.contextosFechados, registro.nos[0].port.onmessage], [1, 1, null]);
+});
+
+teste("parar antes de a permissão sair solta o microfone assim que ele chega", async () => {
+    let liberar;
+    const { captura, registro } = aparelhoFalso({ espera: new Promise(resolve => { liberar = resolve; }) });
+    const pedido = captura.iniciar({ aoBloco: () => {} });
+    captura.parar();
+    liberar();
+    await pedido;
+    igual([registro.faixasParadas, registro.nos.length], [1, 0]);
+});
+
+teste("as falhas do microfone são identificadas", async () => {
+    const motivo = async captura => captura.iniciar({ aoBloco: () => {} }).then(() => "nenhum", e => e.motivo);
+    igual(await motivo(aparelhoFalso({ erro: "NotAllowedError" }).captura), "bloqueado");
+    igual(await motivo(aparelhoFalso({ erro: "NotFoundError" }).captura), "sem-microfone");
+    igual(await motivo(aparelhoFalso({ erro: "NotReadableError" }).captura), "ocupado");
+    igual(await motivo(new CapturaMicrofone({ dispositivos: null })), "sem-suporte");
+});
+
+teste("a escuta entrega a cada analisador as janelas dele e para quando desligada", async () => {
+    const { captura, emitir, registro } = aparelhoFalso();
+    const escuta = new Escuta(captura);
+    const contador = { nome: "contagem", janela: () => ({ tamanho: 1024, salto: 1024 }), analisar: amostras => ({ quantas: amostras.length }) };
+    const estados = [], alturas = [], contagens = [];
+    escuta.addEventListener("estado", e => estados.push(e.detail.estado));
+    escuta.addEventListener("altura", e => alturas.push(e.detail));
+    escuta.addEventListener("contagem", e => contagens.push(e.detail));
+    await escuta.ligar([criarAnalisadorDeAltura(), contador]);
+    for (let i = 0; i < 6; i++) emitir(som(196, { amostras: 1024, inicio: i * 1024 }));
+    igual([alturas.length, contagens.length], [2, 6]);
+    igual(alturas.map(a => Math.round(a.tempo * 48000)), [4096, 6144]);
+    verificar(Math.abs(desvio(alturas[1].frequencia, 196)) < 1, `veio ${alturas[1].frequencia}`);
+    const no = registro.nos[0];
+    const aoBloco = no.port.onmessage;
+    escuta.desligar();
+    aoBloco({ data: new Float32Array(4096) });                    // bloco atrasado não gera evento
+    igual([contagens.length, escuta.estado, estados.join()], [6, "desligada", "ligando,ligada,desligada"]);
+});
+
+const montarAfinador = async aparelho => {
+    const tela = await montar("tela-afinador", { escuta: new Escuta(aparelho.captura) });
+    await ate(() => tela.refs.afinador.refs.ligar, "o afinador não carregou");
+    return tela;
+};
+const tocar = (aparelho, frequencia) => {
+    for (let i = 0; i < 16; i++) aparelho.emitir(som(frequencia, { amostras: 1024, inicio: i * 1024 }));
+};
+
+teste("tela do afinador: nota, direção, corda e desligar", async () => {
+    const aparelho = aparelhoFalso();
+    const tela = await montarAfinador(aparelho);
+    const texto = seletor => tela.querySelector(seletor).textContent.trim();
+    igual(aparelho.registro.pedidos.length, 0, "pediu o microfone sem a pessoa pedir:");
+    tela.refs.afinador.refs.ligar.click();
+    await ate(() => tela.refs.afinador.refs.ligar.textContent.includes("Desligar"), "não ligou");
+
+    tocar(aparelho, comCents(110, -15));
+    igual([texto(".letra"), texto(".nome"), texto(".aviso")], ["A", "Lá", "♭ Baixo para A: aperte"]);
+    verificar(/^−15 cents · 109,1 Hz$/.test(texto(".medida")), texto(".medida"));
+    igual(tela.querySelector("li.tocada small").textContent, "5ª");
+    verificar(tela.querySelector(".mostrador").classList.contains("baixa"));
+    igual(tela.querySelector(".ponteiro").style.transform, "rotate(-18deg)");
+
+    tocar(aparelho, comCents(329.63, 20));
+    igual(texto(".aviso"), "♯ Alto para E: afrouxe");
+    tocar(aparelho, 82.41);
+    igual([texto(".aviso"), tela.querySelector("li.tocada small").textContent], ["✓ E afinado", "6ª"]);
+    verificar(tela.querySelector(".mostrador").classList.contains("afinada"));
+    tocar(aparelho, 440);
+    igual(tela.querySelectorAll("li.tocada").length, 0, "Lá 440 não é corda solta:");
+
+    tela.refs.afinador.refs.ligar.click();
+    igual([texto(".letra"), texto(".aviso"), aparelho.registro.faixasParadas], ["–", "", 1]);
+});
+
+teste("tela do afinador: microfone bloqueado", async () => {
+    const tela = await montarAfinador(aparelhoFalso({ erro: "NotAllowedError" }));
+    tela.refs.afinador.refs.ligar.click();
+    await ate(() => tela.refs.afinador.refs.situacao.textContent.includes("bloqueado"), "não explicou o bloqueio");
+    verificar(tela.refs.afinador.refs.situacao.classList.contains("erro") && tela.refs.afinador.refs.ligar.textContent.includes("Ligar"));
+});
+
+teste("o microfone é solto ao esconder a aba e ao sair da tela", async () => {
+    const aparelho = aparelhoFalso();
+    const tela = await montarAfinador(aparelho);
+    const ligar = async () => {
+        tela.refs.afinador.refs.ligar.click();
+        await ate(() => tela.escuta.estado === "ligada", "não ligou");
+    };
+    await ligar();
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    delete document.hidden;
+    igual([tela.escuta.estado, aparelho.registro.faixasParadas], ["desligada", 1]);
+    await ligar();
+    tela.remove();
+    igual([tela.escuta.estado, aparelho.registro.faixasParadas], ["desligada", 2]);
+});
+
+teste("o clique do metrônomo sozinho não vira nota no afinador", async () => {
+    // o próprio motor agenda os cliques num contexto offline, que depois é renderizado
+    for (const [bpm, compasso, taxa] of [[40, "4/4", 48000], [40, "6/8", 44100], [208, "4/4", 44100], [208, "6/8", 44100], [208, "6/8", 48000]]) {
+        const audio = new OfflineAudioContext(1, taxa * 3, taxa);
+        let consultas = 0;
+        const motor = new MotorMetronomo(() => ({
+            get currentTime() { return consultas++ ? 3 : 0; },      // agenda de uma vez os 3 segundos
+            resume() {}, suspend() {}, destination: audio.destination,
+            createOscillator: () => audio.createOscillator(), createGain: () => audio.createGain()
+        }));
+        Object.assign(motor, { bpm, compasso });
+        motor.iniciar();
+        motor.parar();
+        const som = (await audio.startRendering()).getChannelData(0);
+        verificar(nivel(som) > .003, "os cliques não foram gerados");
+
+        const analisador = criarAnalisadorDeAltura();
+        const { tamanho, salto } = analisador.janela(taxa);
+        const estabilizador = new Estabilizador();
+        const notas = new Set();
+        new Janelas(tamanho, salto).acrescentar(som, (janela, lidas) => {
+            const leitura = estabilizador.atualizar(analisador.analisar(janela, taxa).frequencia, lidas / taxa);
+            if (leitura) notas.add(leitura.nota);
+        });
+        igual([...notas], [], `${bpm} BPM ${compasso}:`);
+    }
+});
+
+teste("progressões e acordes têm o afinador compacto, e trocar de tela solta o microfone", async () => {
+    const aparelho = aparelhoFalso();
+    const escuta = new Escuta(aparelho.captura);
+    const motor = new MotorMetronomo(contextoFalso);
+    const abrir = async (tag, propriedades) => {
+        const tela = await montar(tag, { ...propriedades, escuta });
+        await ate(() => tela.refs.afinador?.refs.ligar, `${tag}: sem afinador`);
+        return tela;
+    };
+    const ligar = async tela => {
+        tela.refs.afinador.refs.ligar.click();
+        await ate(() => escuta.estado === "ligada", "não ligou");
+    };
+
+    const progressao = await abrir("tela-progressoes", { dados: { catalogo, progressoes }, motor });
+    verificar(progressao.refs.afinador.hasAttribute("compacto"));
+    igual(aparelho.registro.pedidos.length, 0);
+    await ligar(progressao);
+    progressao.refs.metronomo.iniciar();
+    const leituras = [];
+    progressao.addEventListener("leitura", e => leituras.push(e.detail));
+    tocar(aparelho, comCents(196, 12));
+    igual(progressao.querySelector("controle-afinador .aviso").textContent, "♯ Alto para G: afrouxe");
+    verificar(motor.tocando && leituras.at(-1).nota === "G", "metrônomo e afinador não funcionaram juntos");
+    escolher(progressao.refs.tom, "D");                       // trocar o tom para o metrônomo, não o afinador
+    igual([motor.tocando, escuta.estado, progressao.refs.afinador.refs.ligar.textContent], [false, "ligada", "Desligar"]);
+
+    const acordes = await abrir("tela-acordes", { dados: { catalogo } });
+    igual([escuta.estado, aparelho.registro.faixasParadas], ["desligada", 1]);
+    await ligar(acordes);
+    const ouvidas = leituras.length;
+    tocar(aparelho, 110);
+    igual([acordes.querySelector("controle-afinador .letra").textContent, leituras.length], ["A", ouvidas]);
+    acordes.remove();
+    igual([escuta.estado, aparelho.registro.faixasParadas], ["desligada", 2]);
+});
+
+// o caminho real (permissão, AudioWorklet) só roda no Chrome headless do run.sh, com o microfone
+// falso tocando o WAV de tests/gerar_som.py; num navegador comum pediria o microfone de verdade
+if (navigator.userAgent.includes("Headless")) {
+    teste("microfone do navegador: do AudioWorklet à nota", async () => {
+        const escuta = new Escuta(new CapturaMicrofone());
+        const leituras = [];
+        escuta.addEventListener("altura", e => leituras.push(e.detail.frequencia));
+        await escuta.ligar([criarAnalisadorDeAltura()]);
+        try {
+            await ate(() => leituras.filter(Boolean).length >= 10, "não chegou som do microfone", 5000);
+        } finally {
+            escuta.desligar();
+        }
+        const ordenadas = leituras.filter(Boolean).sort((a, b) => a - b);
+        const mediana = ordenadas[Math.floor(ordenadas.length / 2)];
+        verificar(Math.abs(desvio(mediana, comCents(110, -15))) < 3, `veio ${mediana} Hz`);
+    });
+}
 
 // --- execução ---
 

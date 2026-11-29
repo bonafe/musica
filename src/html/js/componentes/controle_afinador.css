@@ -1,0 +1,35 @@
+controle-afinador { display: block; }
+.afinador .microfone { display: flex; flex-direction: column; align-items: center; margin-top: .8rem; }
+.afinador .principal { min-width: 14rem; }
+.afinador .microfone p { margin: .4rem 0 0; font-size: .9rem; text-align: center; color: var(--texto-fraco); }
+.afinador .microfone p.erro { color: var(--destaque); font-weight: 700; }
+
+/* compacto: uma faixa para as telas de estudo; o mostrador é o mesmo, reduzido ao essencial */
+controle-afinador[compacto] .afinador {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem;
+    padding: .3rem .5rem; background: var(--fundo-cartao); color: var(--texto);
+    border: 1px solid var(--borda); border-radius: 14px; box-shadow: 0 -2px 12px rgb(0 0 0 / .18);
+}
+controle-afinador[compacto] mostrador-afinador { display: none; }
+controle-afinador[compacto] .ligado mostrador-afinador { display: block; flex: 1; min-width: 0; }
+controle-afinador[compacto] .microfone { margin: 0; }
+controle-afinador[compacto] .ligado .botao { padding: 0 .5rem; font-size: .85rem; }
+/* a situação continua disponível ao leitor de tela; visível só quando é um erro */
+controle-afinador[compacto] .microfone p:not(.erro) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+controle-afinador[compacto] .microfone p.erro { font-size: .8rem; }
+
+controle-afinador[compacto] .mostrador {
+    display: flex; align-items: center; gap: .5rem; max-width: none; margin: 0; padding: 0;
+    border: 0; background: none; text-align: left;
+}
+controle-afinador[compacto] .mostrador .desenho { flex: none; width: 104px; }
+controle-afinador[compacto] .mostrador :is(.numero, .sinal, .nome, .medida, .cordas) { display: none; }
+controle-afinador[compacto] .mostrador .trilho { stroke-width: 7; }
+controle-afinador[compacto] .mostrador .faixa-certa { stroke-width: 20; }
+controle-afinador[compacto] .mostrador .marca { stroke-width: 3; }
+controle-afinador[compacto] .mostrador .ponteiro { stroke-width: 7; }
+controle-afinador[compacto] .mostrador .leitura { flex: 1; min-width: 0; }
+controle-afinador[compacto] .mostrador .letra { font-size: 1.9rem; }
+controle-afinador[compacto] .mostrador sub { font-size: .8rem; }
+controle-afinador[compacto] .mostrador .aviso { margin: 0; font-size: .85rem; line-height: 1.25; }
+controle-afinador[compacto] .mostrador.vazio .aviso::after { content: "Toque uma corda"; font-weight: 400; color: var(--texto-fraco); }
