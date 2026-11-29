@@ -1,7 +1,7 @@
 import { ReactiveComponent } from "../../vendor/ultima/reactive_component.js";
-import "../componentes/controle_afinador.js";
+import "../componentes/painel_escuta.js";
 
-/** <tela-afinador>: o afinador em tamanho inteiro, com as orientações. Recebe `escuta`. */
+/** <tela-afinador>: o painel de escuta em tamanho inteiro, com as orientações. Recebe `escuta` e `instrumento`. */
 export class TelaAfinador extends ReactiveComponent {
     constructor() {
         super({ templateUrl: "tela_afinador.html", shadowDom: false }, import.meta.url);
@@ -9,7 +9,9 @@ export class TelaAfinador extends ReactiveComponent {
 
     onLoad() {
         super.onLoad();
-        this.refs.afinador.escuta = this.escuta;
+        const { orientacao, afinacao } = this.instrumento;
+        this.state = { orientacao, afinacao };
+        Object.assign(this.refs.painel, { escuta: this.escuta, instrumento: this.instrumento });
     }
 }
 

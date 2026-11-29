@@ -1,12 +1,14 @@
 import { ReactiveComponent } from "../../vendor/ultima/reactive_component.js";
 import "./mostrador_afinador.js";
+import "./visor_onda.js";
 import { criarAnalisadorDeAltura } from "../dominio/sinal/analisador_altura.js";
+import { criarAnalisadorDeOnda } from "../dominio/sinal/analisador_onda.js";
 import { Estabilizador } from "../dominio/afinacao.js";
 
 const SITUACOES = {
-    desligada: "Microfone desligado.",
-    ligando: "Libere o microfone quando o navegador pedir.",
-    ligada: "Ouvindo. Toque uma corda de cada vez."
+    desligada: () => "Microfone desligado.",
+    ligando: () => "Libere o microfone quando o navegador pedir.",
+    ligada: instrumento => instrumento ? `Ouvindo. ${instrumento.pedido} de cada vez.` : "Ouvindo."
 };
 const FALHAS = {
     "sem-suporte": "Sem acesso ao microfone aqui. Abra o app por HTTPS ou localhost, em um navegador atual.",
@@ -17,17 +19,20 @@ const FALHAS = {
 };
 
 /**
- * <controle-afinador [compacto]>: liga o microfone a pedido e mostra o que ouve. A escuta entra
- * pela propriedade `escuta`; o microfone é solto ao sair da tela ou esconder a aba.
- * Sai: "leitura" (a leitura estabilizada, ou null).
+ * <painel-escuta [compacto]>: reúne o que mostra o som do instrumento. Liga o microfone a pedido,
+ * pede à escuta os analisadores e entrega os resultados aos visores que contém: visor novo (o de
+ * acordes, por exemplo) entra aqui, com o analisador dele.
+ * Entram: `escuta` e `instrumento` (js/instrumentos/). O microfone é solto ao sair da tela ou
+ * esconder a aba. Sai: "leitura" (a leitura estabilizada, ou null).
  */
-export class ControleAfinador extends ReactiveComponent {
+export class PainelEscuta extends ReactiveComponent {
     #escuta = null;
+    #instrumento = null;
     #estabilizador = new Estabilizador();
     #ouvintes = null;
 
     constructor() {
-        super({ templateUrl: "controle_afinador.html", shadowDom: false }, import.meta.url);
+        super({ templateUrl: "painel_escuta.html", shadowDom: false }, import.meta.url);
     }
 
     connectedCallback() {
@@ -44,7 +49,16 @@ export class ControleAfinador extends ReactiveComponent {
 
     onLoad() {
         super.onLoad();
-        if (this.#escuta) this.#refletir(this.#escuta.estado);
+        this.#apresentar();
+    }
+
+    set instrumento(instrumento) {
+        this.#instrumento = instrumento;
+        this.#apresentar();
+    }
+
+    get instrumento() {
+        return this.#instrumento;
     }
 
     set escuta(escuta) {
@@ -64,7 +78,7 @@ export class ControleAfinador extends ReactiveComponent {
         }
         this.#estabilizador = new Estabilizador();
         try {
-            await this.#escuta.ligar([criarAnalisadorDeAltura()]);
+            await this.#escuta.ligar([criarAnalisadorDeAltura(), criarAnalisadorDeOnda()]);
         } catch (erro) {
             console.warn(erro.message, erro.cause ?? "");
             this.state = { ...this.state, situacao: FALHAS[erro.motivo] ?? FALHAS.outro, erro: true };
@@ -81,7 +95,15 @@ export class ControleAfinador extends ReactiveComponent {
         }, { signal });
         this.#escuta.addEventListener("estado", ({ detail }) => this.#refletir(detail.estado), { signal });
         this.#escuta.addEventListener("altura", ({ detail }) => this.#aoOuvir(detail), { signal });
-        if (this.refs.mostrador) this.#refletir(this.#escuta.estado);
+        this.#escuta.addEventListener("onda", ({ detail }) => this.refs.onda?.mostrar(detail), { signal });
+        this.#apresentar();
+    }
+
+    /** Antes de o template carregar não há onde mostrar; onLoad chama de novo. */
+    #apresentar() {
+        if (!this.refs.mostrador) return;
+        this.refs.mostrador.instrumento = this.#instrumento;
+        this.#refletir(this.#escuta?.estado ?? "desligada");
     }
 
     #aoOuvir({ frequencia, tempo }) {
@@ -95,7 +117,7 @@ export class ControleAfinador extends ReactiveComponent {
         const ligada = compacto ? "Desligar" : "Desligar microfone";
         return {
             rotulo: { desligada: "Ligar microfone", ligando: "Cancelar", ligada }[estado],
-            situacao: SITUACOES[estado],
+            situacao: SITUACOES[estado](this.#instrumento),
             erro: false,
             ligado: estado === "ligada",
             destaque: !compacto
@@ -104,8 +126,10 @@ export class ControleAfinador extends ReactiveComponent {
 
     #refletir(estado) {
         this.state = this.#estadoDe(estado);
-        if (estado !== "ligada") this.refs.mostrador?.mostrar(null);
+        if (estado === "ligada") return;
+        this.refs.mostrador?.mostrar(null);
+        this.refs.onda?.limpar();
     }
 }
 
-customElements.define("controle-afinador", ControleAfinador);
+customElements.define("painel-escuta", PainelEscuta);

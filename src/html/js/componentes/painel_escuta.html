@@ -1,7 +1,8 @@
-<section class="afinador" aria-label="Afinador" data-class='{"ligado":"ligado"}'>
+<section class="painel" aria-label="Afinador e onda do som" data-class='{"ligado":"ligado"}'>
     <mostrador-afinador data-ref="mostrador"></mostrador-afinador>
     <div class="microfone">
         <button type="button" class="botao" data-ref="ligar" data-class='{"principal":"destaque"}' data-on='{"click":"alternar"}'>{{ rotulo }}</button>
         <p role="status" data-ref="situacao" data-class='{"erro":"erro"}'>{{ situacao }}</p>
     </div>
+    <visor-onda data-ref="onda"></visor-onda>
 </section>

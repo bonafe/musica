@@ -1,5 +1,10 @@
 # Mudanças
 
+## Versão 4
+
+- Onda do microfone ao vivo, ao lado do afinador e na aba Afinador.
+- No computador e no celular deitado, a escuta e o metrônomo dividem a linha, e a faixa aproveita a largura toda.
+
 ## Versão 3
 
 - Afinador pelo microfone, com mostrador de ponteiro, nota, desvio em cents e destaque da corda solta.

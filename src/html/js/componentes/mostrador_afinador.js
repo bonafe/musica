@@ -1,13 +1,12 @@
 import { ReactiveComponent } from "../../vendor/ultima/reactive_component.js";
 import { LARGURA, ALTURA, CENTRO, RAIO, ESCALA, anguloDoPonteiro, ponto, arco, marcas } from "./geometria_mostrador.js";
-import { situacaoDaAfinacao, cordaSolta, TOLERANCIA_CENTS } from "../dominio/afinacao.js";
-import { AFINACAO, NOMES_DAS_CORDAS } from "../dominio/formas.js";
+import { situacaoDaAfinacao, referenciaDaNota, TOLERANCIA_CENTS } from "../dominio/afinacao.js";
 import { formatarNota, nomeDaNota } from "../dominio/notas.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const AVISOS = {
-    baixa: nota => `♭ Baixo para ${nota}: aperte`,
-    alta: nota => `♯ Alto para ${nota}: afrouxe`,
+    baixa: (nota, ajuste) => `♭ Baixo para ${nota}${ajuste ? `: ${ajuste.baixa}` : ""}`,
+    alta: (nota, ajuste) => `♯ Alto para ${nota}${ajuste ? `: ${ajuste.alta}` : ""}`,
     afinada: nota => `✓ ${nota} afinado`
 };
 const decimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -20,35 +19,39 @@ const criar = (nome, atributos, texto) => {
     return elemento;
 };
 
-function estadoDa(leitura) {
+function estadoDa(leitura, instrumento) {
     const situacao = leitura && situacaoDaAfinacao(leitura.cents);
     const nota = leitura ? formatarNota(leitura.nota) : "–";
-    const corda = leitura && cordaSolta(leitura.midi);
+    const referencias = instrumento?.referencias ?? [];
+    const referencia = leitura && referenciaDaNota(referencias, leitura.midi);
     return {
         nota,
         oitava: leitura?.oitava ?? "",
         nome: leitura ? nomeDaNota(leitura.nota) : "",
         medida: leitura ? `${comSinal.format(leitura.cents).replace("-", "−")} cents · ${decimal.format(leitura.frequencia)} Hz` : "",
-        aviso: leitura ? AVISOS[situacao](nota) : "",
+        aviso: leitura ? AVISOS[situacao](nota, instrumento?.ajuste) : "",
+        pedido: instrumento?.pedido ?? "",
+        nomeDasReferencias: instrumento?.nomeDasReferencias ?? "",
         vazio: !leitura,
         apagado: leitura ? !leitura.presente : false,
         baixa: situacao === "baixa",
         alta: situacao === "alta",
         afinada: situacao === "afinada",
-        cordas: AFINACAO.map((midi, i) => {
-            const numero = AFINACAO.length - i;
-            const tocada = numero === corda;
-            return { id: numero, numero: `${numero}ª`, nota: NOMES_DAS_CORDAS[i], tocada, atual: tocada ? "true" : null };
+        referencias: referencias.map(r => {
+            const tocada = r === referencia;
+            return { id: r.rotulo, rotulo: r.rotulo, nota: formatarNota(r.nota), tocada, atual: tocada ? "true" : null };
         })
     };
 }
 
 /**
- * <mostrador-afinador>: mostrador analógico, nota e cordas. Só desenha o que recebe em
- * `mostrar(leitura)`: { midi, nota, oitava, cents, frequencia, presente } ou null.
+ * <mostrador-afinador>: mostrador analógico, nota e notas de referência do instrumento (as cordas
+ * soltas, no violão). Recebe `instrumento` e só desenha o que chega em `mostrar(leitura)`:
+ * { midi, nota, oitava, cents, frequencia, presente } ou null.
  */
 export class MostradorAfinador extends ReactiveComponent {
     #leitura = null;
+    #instrumento = null;
     #ponteiro = null;
 
     constructor() {
@@ -61,11 +64,16 @@ export class MostradorAfinador extends ReactiveComponent {
         this.mostrar(this.#leitura);
     }
 
+    set instrumento(instrumento) {
+        this.#instrumento = instrumento;
+        this.mostrar(this.#leitura);
+    }
+
     mostrar(leitura) {
         this.#leitura = leitura;
         if (!this.#ponteiro) return;        // antes do template carregar; onLoad redesenha
         this.#ponteiro.style.transform = `rotate(${anguloDoPonteiro(leitura?.cents ?? -ESCALA).toFixed(1)}deg)`;
-        this.state = estadoDa(leitura);
+        this.state = estadoDa(leitura, this.#instrumento);
     }
 
     #desenhar() {

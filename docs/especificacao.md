@@ -4,13 +4,13 @@ Spec viva: mudou comportamento, atualize a seção no mesmo commit.
 
 ## 1. O que é
 
-App que mostra progressões no violão: diagramas clássicos do braço, montados na hora, lado a lado em sequência, com metrônomo, e um afinador pelo microfone. **A coerência com as boas práticas do violão vem antes de qualquer outra coisa.**
+App que mostra progressões no violão: diagramas clássicos do braço, montados na hora, lado a lado em sequência, com metrônomo, e um afinador pelo microfone com a onda do som ao vivo. Outros instrumentos estão previstos (§14). **A coerência com as boas práticas do violão vem antes de qualquer outra coisa.**
 
 ## 2. Telas
 
-- **Progressões** (`#/`): filtra por estilo e sensação, escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo e afinador, e permite copiar as cifras.
-- **Acordes** (`#/acordes`): todas as posições de uma tônica, por tipo, para estudo e conferência no violão, com o afinador à mão.
-- **Afinador** (`#/afinador`): ouve pelo microfone e mostra a nota e o quanto ela está baixa ou alta (§9 e §10).
+- **Progressões** (`#/`): filtra por estilo e sensação, escolhe a progressão e o tom; mostra os acordes em sequência, com metrônomo e o painel de escuta, e permite copiar as cifras.
+- **Acordes** (`#/acordes`): todas as posições de uma tônica, por tipo, para estudo e conferência no violão, com o painel de escuta à mão.
+- **Afinador** (`#/afinador`): ouve pelo microfone e mostra a nota e o quanto ela está baixa ou alta (§9 e §10), com a onda do som.
 
 ## 3. Som
 
@@ -96,19 +96,43 @@ A base para tudo o que usa o microfone, em camadas que só conhecem a de baixo:
 | escuta | `js/audio/escuta.js` | monta as janelas de cada analisador e emite os resultados |
 | análise | `js/dominio/sinal/` | funções puras sobre amostras |
 | interpretação | `js/dominio/` (hoje `afinacao.js`) | transforma resultados em informação musical |
-| tela | `<controle-afinador>` e `<mostrador-afinador>`, colocados pelas telas | liga a escuta e desenha |
+| tela | `<painel-escuta>`, colocado pelas telas, e os visores que ele contém (`<mostrador-afinador>`, `<visor-onda>`) | liga a escuta e desenha |
 
-- Analisador: `{ nome, janela(taxa) → { tamanho, salto }, analisar(amostras, taxa) }`. A tela entrega à escuta os que precisa; cada um recebe janelas do seu tamanho e emite um evento com o seu nome.
+- Analisador: `{ nome, janela(taxa) → { tamanho, salto }, analisar(amostras, taxa) }`. O painel entrega à escuta os que precisa (hoje `altura` e `onda`); cada um recebe janelas do seu tamanho e emite um evento com o seu nome.
 - Todo evento traz `tempo`, em segundos de som ouvido. Nenhuma amostra é descartada.
 - O som chega sem cancelamento de eco, redução de ruído ou ganho automático, que distorcem o instrumento.
 - O microfone só liga a pedido da pessoa e é solto ao desligar, trocar de tela ou esconder a aba. Nada é gravado nem enviado.
 
-Detectar acordes ou trocas de acorde (ainda não existe) entra como novos analisadores e uma nova interpretação, sem mudar captura, escuta ou afinador. Para casar com o metrônomo, `tempo` ainda precisará ser relacionado ao relógio de áudio dele.
+Detectar acordes ou trocas de acorde (ainda não existe) entra como novos analisadores, uma nova interpretação e um novo visor no painel, sem mudar captura, escuta ou afinador. Para casar com o metrônomo, `tempo` ainda precisará ser relacionado ao relógio de áudio dele.
 
-## 10. Afinador
+## 10. Painel de escuta: afinador e onda
 
-- Inteiro na aba Afinador; compacto, no rodapé, em Progressões (acima do metrônomo) e Acordes: ponteiro, nota e direção, sem cordas nem medidas.
+O painel de escuta reúne o afinador e a onda, com um só botão de microfone.
+
+- Inteiro na aba Afinador; compacto, no rodapé, em Progressões (com o metrônomo) e Acordes: ponteiro, nota, direção e onda, sem a escala em números nem as cordas.
 - Em cada tela o microfone é ligado a pedido; trocar de tela desliga. Parar o metrônomo ou trocar de progressão ou tom não desliga.
+
+### Arrumação
+
+O painel compacto se arruma pela largura que recebe:
+
+| Situação | Arrumação |
+|---|---|
+| largo (700 px de painel ou mais) | ponteiro, nota, onda e botão na mesma linha, com cents e frequência |
+| estreito | afinador e botão em cima, onda embaixo |
+| tela estreita e com até 700 px de altura | onda atrás do afinador, sem ocupar altura |
+| desligado, com 480 px de painel ou mais | botão sobre a linha de repouso da onda |
+
+Em Progressões, escuta e metrônomo dividem a linha a partir de 860 px de tela (700 px no aparelho deitado, com até 500 px de altura). Na aba Afinador, com 720 px ou mais, a onda fica ao lado do mostrador.
+
+### Onda
+
+- Mostra a forma do som: um trecho de cerca de 20 ms, começando sempre no mesmo ponto do ciclo para o desenho não correr, atualizado a cada 20 ms.
+- É ampliada para encher o visor, com um limite para o ruído de fundo não parecer som. Por isso a altura do desenho não mede o volume.
+- Fica verde quando a nota está afinada. É decorativa para o leitor de tela: tudo o que informa a afinação está em texto.
+
+### Afinador
+
 - Afinação padrão, temperamento igual, Lá = 440 Hz.
 - Cromático: mostra a nota mais próxima do som, com cifra, nome, oitava, desvio em cents e frequência. Quando a nota é a de uma corda solta, a corda é destacada. **Não adivinha qual corda a pessoa quer afinar:** uma corda a mais de meio semitom do alvo aparece como a nota vizinha, e a tela orienta a conferir o nome antes de girar a tarraxa.
 - Mostrador de ponteiro de −50 a +50 cents. Afinada: até 5 cents para cada lado. A direção vai em texto e símbolo (♭ aperte, ♯ afrouxe, ✓), não só em cor.
@@ -130,7 +154,27 @@ Não há banco local nesta versão: nada é criado pela pessoa. O catálogo é v
 - **D-6 — YIN escrito no app.** É curto, testável e evita dependência. A análise roda na thread da página; se pesar, vai para um Web Worker dentro da escuta.
 - **D-7 — Afinador cromático primeiro.** É o modo tradicional. Escolher a corda-alvo, que resolve a limitação do §10, fica para depois.
 - **D-8 — O clique é descartado na análise.** Duas defesas: a janela precisa se sustentar (barra o clique seco em qualquer andamento) e a nota nova precisa de 4 leituras (barra quase toda ressonância curta). Só a segunda falhava em 6/8 rápido, em que há clique em toda janela. Alternativas: trocar o som do clique por ruído (muda o metrônomo) ou ignorar os instantes do clique (exige alinhar os relógios).
+- **D-9 — Perfil de instrumento antes do segundo instrumento.** O que a escuta e o afinador sabem do violão saiu deles para um perfil, só com o que já é usado. A alternativa, reorganizar tudo em pastas por instrumento agora, não teria um segundo caso para mostrar onde passa a divisão.
+- **D-10 — A onda é a forma do som**, como num osciloscópio. A alternativa, um histórico de volume correndo, serve melhor para ver batidas e trocas e pode entrar como outro visor.
 
 ## 13. Fora desta versão
 
 Criar e salvar progressões, som dos acordes, batidas e dedilhados, escolher a corda no afinador, afinações alternativas, Lá de referência ajustável, detecção de acordes e de trocas, modo canhoto, tensões além da nona no m7(9), meio-diminutos e diminutos (logo, o campo harmônico completo), forma do blues de 12 compassos, filtro por dificuldade ou por tipo de cadência.
+
+## 14. Instrumentos
+
+Hoje só há o violão. Teclado, saxofone, gaita e outros estão previstos.
+
+| Comum a todos | Do violão |
+|---|---|
+| captura, escuta e analisadores; painel, mostrador e onda; metrônomo; notas, cifras e graus | formas e regras de acordes (§3 a §5), diagrama do braço (§6), escolha de posição, tela de acordes, perfil |
+
+O perfil (`js/instrumentos/<id>.js`) diz ao que é comum: as notas de referência do afinador (as cordas soltas), como pedir que a pessoa toque, o conselho para subir ou descer a nota e os textos de orientação. Sem referências ou conselho, o afinador mostra só a nota e a direção.
+
+O que um segundo instrumento ainda vai exigir:
+
+- Escolha do instrumento (hoje fixo em `js/main.js`) e um nome de app que não seja só "Violão".
+- Separar a montagem das progressões, que ainda chama direto as formas do violão, e dar a cada instrumento o seu desenho de acorde (teclas, chaves, furos soprados e aspirados), com regras conferidas por quem toca.
+- Ampliar a faixa do detector de altura (65 a 1400 Hz), que não alcança os extremos do teclado nem os agudos da gaita.
+- Instrumentos transpositores: no saxofone alto (Mi♭) e no tenor (Si♭) a nota escrita não é a que soa, e o afinador precisa dizer qual está mostrando.
+- Rever textos e conselhos que não valem para todos: sopro não se afina em tarraxa, e teclado eletrônico não se afina.

@@ -13,9 +13,12 @@ import "../src/html/js/telas/tela_afinador.js";
 import { detectarAltura, nivel, sustentacao } from "../src/html/js/dominio/sinal/altura.js";
 import { Janelas } from "../src/html/js/dominio/sinal/janelas.js";
 import { criarAnalisadorDeAltura } from "../src/html/js/dominio/sinal/analisador_altura.js";
-import { lerNota, situacaoDaAfinacao, cordaSolta, frequenciaDoMidi, Estabilizador } from "../src/html/js/dominio/afinacao.js";
+import { lerNota, situacaoDaAfinacao, referenciaDaNota, frequenciaDoMidi, Estabilizador } from "../src/html/js/dominio/afinacao.js";
 import { CapturaMicrofone, RESTRICOES } from "../src/html/js/audio/captura_microfone.js";
 import { Escuta } from "../src/html/js/audio/escuta.js";
+import { criarAnalisadorDeOnda, inicioDoCiclo, PONTOS } from "../src/html/js/dominio/sinal/analisador_onda.js";
+import { caminhoDaOnda, LARGURA as LARGURA_DA_ONDA, ALTURA as ALTURA_DA_ONDA } from "../src/html/js/componentes/geometria_onda.js";
+import { VIOLAO } from "../src/html/js/instrumentos/violao.js";
 import { anguloDoPonteiro, marcas, LARGURA as LARGURA_DO_MOSTRADOR, ALTURA as ALTURA_DO_MOSTRADOR } from "../src/html/js/componentes/geometria_mostrador.js";
 
 const testes = [];
@@ -425,14 +428,14 @@ teste("as janelas se sobrepõem sem perder amostras", () => {
     igual(prontas, [[0, 7, 8], [4, 11, 12], [8, 15, 16], [12, 19, 20], [16, 23, 24]]);
 });
 
-teste("nota, oitava, cents e corda solta", () => {
+teste("nota, oitava, cents e referência do instrumento", () => {
     const resumo = f => { const { nota, oitava, cents } = lerNota(f); return [nota, oitava, cents]; };
     igual(resumo(440), ["A", 4, 0]);
     igual(resumo(comCents(82.41, -20)), ["E", 2, -20]);
     igual(resumo(261.63), ["C", 4, 0]);
     igual(resumo(246.94), ["B", 3, 0]);
-    igual(CORDAS_HZ.map(f => cordaSolta(lerNota(f).midi)), [6, 5, 4, 3, 2, 1]);
-    igual(cordaSolta(69), null);
+    igual(CORDAS_HZ.map(f => referenciaDaNota(VIOLAO.referencias, lerNota(f).midi).rotulo), ["6ª", "5ª", "4ª", "3ª", "2ª", "1ª"]);
+    igual(referenciaDaNota(VIOLAO.referencias, 69), null);
     igual([-6, -5, 0, 5, 6].map(situacaoDaAfinacao), ["baixa", "afinada", "afinada", "afinada", "alta"]);
     // na fronteira entre duas notas vale a que já estava na tela
     igual(lerNota(frequenciaDoMidi(69.53), 69).midi, 69);
@@ -458,6 +461,25 @@ teste("o ponteiro para nas pontas e o mostrador cabe no desenho", () => {
     igual([-80, -50, 0, 25, 50, 80].map(anguloDoPonteiro), [-60, -60, 0, 30, 60, 60]);
     igual(marcas().length, 21);
     verificar(marcas().every(({ de, ate }) => [de, ate].every(p => p.x >= 0 && p.x <= LARGURA_DO_MOSTRADOR && p.y >= 0 && p.y <= ALTURA_DO_MOSTRADOR)));
+});
+
+teste("o desenho da onda começa sempre no mesmo ponto do ciclo", () => {
+    const analisador = criarAnalisadorDeOnda();
+    const { tamanho, salto } = analisador.janela(48000);
+    igual([tamanho, salto, analisador.janela(44100).tamanho], [2048, 1024, 2048]);
+    const quadros = [0, 137, 911, 2000].map(inicio => analisador.analisar(som(110, { amostras: tamanho, inicio }), 48000));
+    for (const { pontos, pico } of quadros) {
+        igual(pontos.length, PONTOS);
+        verificar(Math.abs(pontos[0]) < pico * .15 && pontos[3] > pontos[0], `começa em ${pontos[0]}, pico ${pico}`);
+        verificar(pontos.every((v, i) => Math.abs(v - quadros[0].pontos[i]) < pico * .15), "a onda correu entre quadros");
+    }
+    igual(inicioDoCiclo(new Float32Array(2048), 1024), 0);
+    igual(analisador.analisar(new Float32Array(tamanho), 48000).pico, 0);
+});
+
+teste("o caminho da onda cabe no visor", () => {
+    igual(caminhoDaOnda([]), `M 0 ${ALTURA_DA_ONDA / 2} L ${LARGURA_DA_ONDA} ${ALTURA_DA_ONDA / 2}`);
+    igual(caminhoDaOnda([0, 1, -3], 1), "M 0.0 50.0 L 200.0 5.0 L 400.0 95.0");
 });
 
 /** Microfone e áudio falsos para a captura de verdade. */
@@ -538,9 +560,13 @@ teste("a escuta entrega a cada analisador as janelas dele e para quando desligad
     igual([contagens.length, escuta.estado, estados.join()], [6, "desligada", "ligando,ligada,desligada"]);
 });
 
+const prontoParaOuvir = tela => {
+    const painel = tela.refs.painel;
+    return painel?.refs.ligar && painel.refs.mostrador.querySelector("svg") && painel.refs.onda.querySelector("path");
+};
 const montarAfinador = async aparelho => {
-    const tela = await montar("tela-afinador", { escuta: new Escuta(aparelho.captura) });
-    await ate(() => tela.refs.afinador.refs.ligar, "o afinador não carregou");
+    const tela = await montar("tela-afinador", { escuta: new Escuta(aparelho.captura), instrumento: VIOLAO });
+    await ate(() => prontoParaOuvir(tela), "o painel não carregou");
     return tela;
 };
 const tocar = (aparelho, frequencia) => {
@@ -552,8 +578,11 @@ teste("tela do afinador: nota, direção, corda e desligar", async () => {
     const tela = await montarAfinador(aparelho);
     const texto = seletor => tela.querySelector(seletor).textContent.trim();
     igual(aparelho.registro.pedidos.length, 0, "pediu o microfone sem a pessoa pedir:");
-    tela.refs.afinador.refs.ligar.click();
-    await ate(() => tela.refs.afinador.refs.ligar.textContent.includes("Desligar"), "não ligou");
+    const onda = () => tela.querySelector("visor-onda .linha").getAttribute("d");
+    const repouso = caminhoDaOnda([]);
+    igual([onda(), tela.querySelectorAll("li").length], [repouso, 6]);
+    tela.refs.painel.refs.ligar.click();
+    await ate(() => tela.refs.painel.refs.ligar.textContent.includes("Desligar"), "não ligou");
 
     tocar(aparelho, comCents(110, -15));
     igual([texto(".letra"), texto(".nome"), texto(".aviso")], ["A", "Lá", "♭ Baixo para A: aperte"]);
@@ -561,6 +590,7 @@ teste("tela do afinador: nota, direção, corda e desligar", async () => {
     igual(tela.querySelector("li.tocada small").textContent, "5ª");
     verificar(tela.querySelector(".mostrador").classList.contains("baixa"));
     igual(tela.querySelector(".ponteiro").style.transform, "rotate(-18deg)");
+    verificar(onda() !== repouso && onda().split("L").length === PONTOS, "a onda não foi desenhada");
 
     tocar(aparelho, comCents(329.63, 20));
     igual(texto(".aviso"), "♯ Alto para E: afrouxe");
@@ -570,22 +600,22 @@ teste("tela do afinador: nota, direção, corda e desligar", async () => {
     tocar(aparelho, 440);
     igual(tela.querySelectorAll("li.tocada").length, 0, "Lá 440 não é corda solta:");
 
-    tela.refs.afinador.refs.ligar.click();
-    igual([texto(".letra"), texto(".aviso"), aparelho.registro.faixasParadas], ["–", "", 1]);
+    tela.refs.painel.refs.ligar.click();
+    igual([texto(".letra"), texto(".aviso"), onda(), aparelho.registro.faixasParadas], ["–", "", repouso, 1]);
 });
 
 teste("tela do afinador: microfone bloqueado", async () => {
     const tela = await montarAfinador(aparelhoFalso({ erro: "NotAllowedError" }));
-    tela.refs.afinador.refs.ligar.click();
-    await ate(() => tela.refs.afinador.refs.situacao.textContent.includes("bloqueado"), "não explicou o bloqueio");
-    verificar(tela.refs.afinador.refs.situacao.classList.contains("erro") && tela.refs.afinador.refs.ligar.textContent.includes("Ligar"));
+    tela.refs.painel.refs.ligar.click();
+    await ate(() => tela.refs.painel.refs.situacao.textContent.includes("bloqueado"), "não explicou o bloqueio");
+    verificar(tela.refs.painel.refs.situacao.classList.contains("erro") && tela.refs.painel.refs.ligar.textContent.includes("Ligar"));
 });
 
 teste("o microfone é solto ao esconder a aba e ao sair da tela", async () => {
     const aparelho = aparelhoFalso();
     const tela = await montarAfinador(aparelho);
     const ligar = async () => {
-        tela.refs.afinador.refs.ligar.click();
+        tela.refs.painel.refs.ligar.click();
         await ate(() => tela.escuta.estado === "ligada", "não ligou");
     };
     await ligar();
@@ -626,39 +656,39 @@ teste("o clique do metrônomo sozinho não vira nota no afinador", async () => {
     }
 });
 
-teste("progressões e acordes têm o afinador compacto, e trocar de tela solta o microfone", async () => {
+teste("progressões e acordes têm o painel compacto, e trocar de tela solta o microfone", async () => {
     const aparelho = aparelhoFalso();
     const escuta = new Escuta(aparelho.captura);
     const motor = new MotorMetronomo(contextoFalso);
     const abrir = async (tag, propriedades) => {
-        const tela = await montar(tag, { ...propriedades, escuta });
-        await ate(() => tela.refs.afinador?.refs.ligar, `${tag}: sem afinador`);
+        const tela = await montar(tag, { ...propriedades, escuta, instrumento: VIOLAO });
+        await ate(() => prontoParaOuvir(tela), `${tag}: sem painel de escuta`);
         return tela;
     };
     const ligar = async tela => {
-        tela.refs.afinador.refs.ligar.click();
+        tela.refs.painel.refs.ligar.click();
         await ate(() => escuta.estado === "ligada", "não ligou");
     };
 
     const progressao = await abrir("tela-progressoes", { dados: { catalogo, progressoes }, motor });
-    verificar(progressao.refs.afinador.hasAttribute("compacto"));
+    verificar(progressao.refs.painel.hasAttribute("compacto"));
     igual(aparelho.registro.pedidos.length, 0);
     await ligar(progressao);
     progressao.refs.metronomo.iniciar();
     const leituras = [];
     progressao.addEventListener("leitura", e => leituras.push(e.detail));
     tocar(aparelho, comCents(196, 12));
-    igual(progressao.querySelector("controle-afinador .aviso").textContent, "♯ Alto para G: afrouxe");
+    igual(progressao.querySelector("painel-escuta .aviso").textContent, "♯ Alto para G: afrouxe");
     verificar(motor.tocando && leituras.at(-1).nota === "G", "metrônomo e afinador não funcionaram juntos");
     escolher(progressao.refs.tom, "D");                       // trocar o tom para o metrônomo, não o afinador
-    igual([motor.tocando, escuta.estado, progressao.refs.afinador.refs.ligar.textContent], [false, "ligada", "Desligar"]);
+    igual([motor.tocando, escuta.estado, progressao.refs.painel.refs.ligar.textContent], [false, "ligada", "Desligar"]);
 
     const acordes = await abrir("tela-acordes", { dados: { catalogo } });
     igual([escuta.estado, aparelho.registro.faixasParadas], ["desligada", 1]);
     await ligar(acordes);
     const ouvidas = leituras.length;
     tocar(aparelho, 110);
-    igual([acordes.querySelector("controle-afinador .letra").textContent, leituras.length], ["A", ouvidas]);
+    igual([acordes.querySelector("painel-escuta .letra").textContent, leituras.length], ["A", ouvidas]);
     acordes.remove();
     igual([escuta.estado, aparelho.registro.faixasParadas], ["desligada", 2]);
 });

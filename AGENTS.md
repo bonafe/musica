@@ -6,7 +6,7 @@ Guia para agentes de IA (Claude, Codex, Gemini etc.) e pessoas que trabalham nes
 
 Aplicativo de violão. PWA mobile-first, em português, que funciona offline.
 
-Mostra progressões no violão: diagramas de acordes em sequência, com metrônomo, e tem um afinador pelo microfone. **A coerência com as boas práticas do violão é o requisito principal.** O domínio está em `docs/especificacao.md`; este arquivo é só o mapa de arquitetura e convenções.
+Mostra progressões no violão: diagramas de acordes em sequência, com metrônomo, e tem um afinador pelo microfone, com a onda do som. Outros instrumentos estão previstos (spec §14). **A coerência com as boas práticas do violão é o requisito principal.** O domínio está em `docs/especificacao.md`; este arquivo é só o mapa de arquitetura e convenções.
 
 ## Princípios
 
@@ -27,8 +27,9 @@ src/html/                   o app (PWA)
   js/dominio/               teoria, formas, regras do violão, progressões, compasso (puro)
   js/dominio/sinal/         análise de som (puro): janelas, altura, analisadores
   js/audio/                 Web Audio: metrônomo, captura do microfone, escuta
+  js/instrumentos/          um perfil por instrumento (hoje violao.js)
   js/componentes/           <diagrama-acorde>, <sequencia-acordes>, <controle-metronomo>,
-                            <mostrador-afinador>, <controle-afinador>
+                            <painel-escuta>, <mostrador-afinador>, <visor-onda>
   js/telas/                 <tela-progressoes>, <tela-acordes>, <tela-afinador>: ligam as partes
   js/db/                    ainda não existe; quando houver dado da pessoa, só ele fala com o banco
   vendor/ultima/            cópia do UltimaJS
@@ -65,6 +66,7 @@ Service worker, microfone e outras APIs sensíveis exigem `localhost` ou HTTPS: 
 - Web Components sobre o [UltimaJS](../ultima) (`ReactiveComponent`), copiado para `src/html/vendor/ultima/` com o commit e a `ComponentBase.VERSION` no README. **Nunca edite a cópia**: mude em `../ultima`, rode os testes de lá e copie de novo.
 - Dados entram por propriedades e métodos; saem por `CustomEvent`. Componente não conhece o banco nem outros componentes; quem liga os eventos é a tela que o contém.
 - `shadowDom: false` enquanto o CSS for global.
+- Componente que muda de arrumação se adapta ao espaço que recebe (container queries), não ao tamanho da tela; quem divide a tela entre componentes é o CSS global.
 - O template carrega de forma assíncrona: toque em elementos dele só em `onLoad()`, e métodos que dependem dele esperam `whenLoaded()`.
 - Não defina `state` no construtor (use `connectedCallback`). O estado vira JSON em `data-state`: nada de funções nem objetos grandes.
 - `{{ }}` interpola só caminhos: entregue o texto já formatado no estado.
@@ -77,7 +79,8 @@ Service worker, microfone e outras APIs sensíveis exigem `localhost` ou HTTPS: 
 
 - Algoritmos e regras de negócio são funções puras em `js/dominio/`, testáveis sem DOM.
 - Captura de hardware (microfone, sensores etc.) fica isolada em módulo próprio e entra nos componentes por injeção.
-- Função nova que ouve o violão entra como analisador da escuta (spec §9), sem outro acesso ao microfone.
+- Função nova que ouve o instrumento entra como analisador da escuta (spec §9) e, se desenha algo, como visor no `<painel-escuta>`, sem outro acesso ao microfone.
+- O que é de um instrumento fica no perfil dele (spec §14): escuta, painel e afinador não importam regras do violão.
 
 ## Dados
 

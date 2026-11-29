@@ -1,0 +1,75 @@
+/* o painel se arruma pelo espaço que recebe, não pelo tamanho da tela */
+painel-escuta { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
+
+.painel { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "afinador" "microfone" "onda"; }
+.painel mostrador-afinador { grid-area: afinador; min-width: 0; }
+.painel visor-onda { grid-area: onda; }
+.painel .microfone { grid-area: microfone; display: flex; flex-direction: column; align-items: center; }
+.painel .principal { min-width: 14rem; }
+.painel .microfone p { margin: .4rem 0 0; font-size: .9rem; text-align: center; color: var(--texto-fraco); }
+.painel .microfone p.erro { color: var(--destaque); font-weight: 700; }
+.painel:has(.mostrador.afinada) .visor path { stroke: var(--certo); }
+
+/* inteiro: com largura sobrando, a onda vai para o lado do mostrador e acompanha a altura dele */
+painel-escuta:not([compacto]) visor-onda { height: 7rem; background: var(--fundo-cartao); border: 2px solid var(--borda); border-radius: 14px; }
+@container (min-width: 720px) {
+    painel-escuta:not([compacto]) .painel { grid-template-columns: 360px minmax(0, 1fr); grid-template-areas: "afinador onda" "microfone microfone"; }
+    painel-escuta:not([compacto]) visor-onda { height: auto; }
+}
+
+/* compacto: uma faixa para as telas de estudo; o mostrador é o mesmo, reduzido ao essencial */
+painel-escuta[compacto] .painel {
+    flex: 1; align-content: center; align-items: center; justify-items: center; gap: .4rem; grid-template-areas: "microfone";
+    padding: .3rem .5rem; background: var(--fundo-cartao); color: var(--texto);
+    border: 1px solid var(--borda); border-radius: 14px; box-shadow: 0 -2px 12px rgb(0 0 0 / .18);
+}
+painel-escuta[compacto] :is(mostrador-afinador, visor-onda) { display: none; }
+painel-escuta[compacto] .ligado {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(2rem, 1fr);
+    grid-template-areas: "afinador microfone" "onda onda"; align-content: stretch; justify-items: stretch;
+}
+painel-escuta[compacto] .ligado mostrador-afinador { display: block; }
+painel-escuta[compacto] .ligado visor-onda { display: flex; align-self: stretch; background: var(--fundo); border-radius: 8px; }
+painel-escuta[compacto] .ligado .botao { padding: 0 .5rem; font-size: .85rem; }
+/* a situação continua disponível ao leitor de tela; visível só quando é um erro */
+painel-escuta[compacto] .microfone p:not(.erro) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+painel-escuta[compacto] .microfone p.erro { font-size: .8rem; }
+
+painel-escuta[compacto] .mostrador {
+    display: flex; align-items: center; gap: .5rem; max-width: none; margin: 0; padding: 0;
+    border: 0; background: none; text-align: left;
+}
+painel-escuta[compacto] .mostrador .desenho { flex: none; width: 104px; }
+painel-escuta[compacto] .mostrador :is(.numero, .sinal, .nome, .medida, .referencias) { display: none; }
+painel-escuta[compacto] .mostrador .trilho { stroke-width: 7; }
+painel-escuta[compacto] .mostrador .faixa-certa { stroke-width: 20; }
+painel-escuta[compacto] .mostrador .marca { stroke-width: 3; }
+painel-escuta[compacto] .mostrador .ponteiro { stroke-width: 7; }
+painel-escuta[compacto] .mostrador .leitura { flex: 1; min-width: 0; }
+painel-escuta[compacto] .mostrador .letra { font-size: 1.9rem; }
+painel-escuta[compacto] .mostrador sub { font-size: .8rem; }
+painel-escuta[compacto] .mostrador .aviso { margin: 0; font-size: .85rem; line-height: 1.25; }
+painel-escuta[compacto] .mostrador.vazio .aviso::after { content: attr(data-pedido); font-weight: 400; color: var(--texto-fraco); }
+
+/* faixa larga: tudo numa linha, com a onda ocupando o que sobra */
+@container (min-width: 700px) {
+    painel-escuta[compacto] .ligado { grid-template-columns: 18rem minmax(0, 1fr) auto; grid-template-rows: minmax(4rem, 1fr); grid-template-areas: "afinador onda microfone"; }
+    painel-escuta[compacto] .mostrador .desenho { width: 120px; }
+    painel-escuta[compacto] .mostrador .medida { display: block; font-size: .75rem; }
+}
+
+/* faixa com folga, ainda desligada: a linha da onda já mostra onde o som vai aparecer */
+@container (min-width: 480px) {
+    painel-escuta[compacto] .painel:not(.ligado) { justify-items: stretch; align-content: stretch; }
+    painel-escuta[compacto] .painel:not(.ligado) visor-onda { display: flex; grid-area: microfone; align-self: stretch; }
+    painel-escuta[compacto] .painel:not(.ligado) .microfone { justify-content: center; z-index: 1; }
+}
+
+/* tela baixa em que escuta e metrônomo se empilham (estilo.css): a onda passa para trás do afinador */
+@media (max-width: 859px) and (min-height: 501px) and (max-height: 700px), (max-width: 699px) and (max-height: 700px) {
+    @container (max-width: 699px) {
+        painel-escuta[compacto] .ligado { grid-template-rows: auto; grid-template-areas: "afinador microfone"; }
+        painel-escuta[compacto] .ligado visor-onda { grid-area: afinador; min-height: 0; opacity: .3; background: none; }
+        painel-escuta[compacto] .ligado mostrador-afinador { position: relative; z-index: 1; }
+    }
+}

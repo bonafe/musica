@@ -1,5 +1,4 @@
 // Da frequência à nota: temperamento igual, Lá de referência em 440 Hz (docs/especificacao.md §10).
-import { AFINACAO } from "./formas.js";
 
 export const LA_PADRAO = 440;
 export const TOLERANCIA_CENTS = 5;
@@ -29,11 +28,8 @@ export function lerNota(frequencia, anterior = null) {
 
 export const situacaoDaAfinacao = cents => Math.abs(cents) <= TOLERANCIA_CENTS ? "afinada" : cents < 0 ? "baixa" : "alta";
 
-/** Número (6 a 1) da corda solta que dá essa nota na afinação padrão, ou null. */
-export function cordaSolta(midi) {
-    const indice = AFINACAO.indexOf(midi);
-    return indice < 0 ? null : AFINACAO.length - indice;
-}
+/** A nota de referência do instrumento (corda solta, no violão) que é exatamente essa, ou null. */
+export const referenciaDaNota = (referencias, midi) => referencias.find(r => r.midi === midi) ?? null;
 
 const mediana = valores => {
     const ordem = [...valores].sort((a, b) => a - b);

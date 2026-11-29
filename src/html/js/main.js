@@ -2,6 +2,7 @@ import { VERSAO_APP } from "./versao.js";
 import { MotorMetronomo } from "./audio/motor_metronomo.js";
 import { CapturaMicrofone } from "./audio/captura_microfone.js";
 import { Escuta } from "./audio/escuta.js";
+import { VIOLAO } from "./instrumentos/violao.js";
 import "./telas/tela_progressoes.js";
 import "./telas/tela_acordes.js";
 import "./telas/tela_afinador.js";
@@ -19,8 +20,8 @@ const carregar = async arquivo => {
 
 function navegar(dados) {
     const rota = ROTAS[location.hash] ? location.hash : "#/";
-    // trocar a tela desconecta o metrônomo e o afinador, que param sozinhos
-    conteudo.replaceChildren(Object.assign(document.createElement(ROTAS[rota]), { dados, motor, escuta }));
+    // trocar a tela desconecta o metrônomo e a escuta, que param sozinhos
+    conteudo.replaceChildren(Object.assign(document.createElement(ROTAS[rota]), { dados, motor, escuta, instrumento: VIOLAO }));
     document.querySelectorAll("nav a").forEach(a => {
         if (a.getAttribute("href") === rota) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");

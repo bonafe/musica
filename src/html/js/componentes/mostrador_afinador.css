@@ -24,7 +24,7 @@ mostrador-afinador { display: block; }
 .mostrador .medida { font-size: .85rem; color: var(--texto-fraco); font-variant-numeric: tabular-nums; }
 .mostrador .aviso { font-size: 1.2rem; font-weight: 700; margin-top: .2rem; }
 .mostrador.afinada .letra, .mostrador.afinada .aviso { color: var(--certo); }
-.mostrador .cordas { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.mostrador .referencias { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3rem; margin: .6rem 0 0; padding: 0; list-style: none; }
 .mostrador li { padding: .25rem 0; border: 1px solid var(--borda); border-radius: 8px; font-size: 1.1rem; font-weight: 700; }
 .mostrador li small { display: block; font-size: .7rem; font-weight: 400; color: var(--texto-fraco); }
 .mostrador li.tocada { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
