@@ -29,7 +29,8 @@ src/html/                   o app (PWA)
   js/audio/                 Web Audio: metrônomo, captura do microfone, escuta
   js/instrumentos/          um perfil por instrumento (hoje violao.js)
   js/componentes/           <diagrama-acorde>, <sequencia-acordes>, <controle-metronomo>,
-                            <painel-escuta>, <mostrador-afinador>, <visor-onda>
+                            <painel-escuta>, <mostrador-afinador>, <visor-onda>,
+                            <visor-espectro> (ainda sem tela)
   js/telas/                 <tela-progressoes>, <tela-acordes>, <tela-afinador>: ligam as partes
   js/db/                    ainda não existe; quando houver dado da pessoa, só ele fala com o banco
   vendor/ultima/            cópia do UltimaJS

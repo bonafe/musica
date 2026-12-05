@@ -17,6 +17,8 @@ import { lerNota, situacaoDaAfinacao, referenciaDaNota, frequenciaDoMidi, Estabi
 import { CapturaMicrofone, RESTRICOES } from "../src/html/js/audio/captura_microfone.js";
 import { Escuta } from "../src/html/js/audio/escuta.js";
 import { criarAnalisadorDeOnda, inicioDoCiclo, PONTOS } from "../src/html/js/dominio/sinal/analisador_onda.js";
+import { barrasDoEspectro, criarAnalisadorDeEspectro } from "../src/html/js/dominio/sinal/analisador_espectro.js";
+import "../src/html/js/componentes/visor_espectro.js";
 import { caminhoDaOnda, LARGURA as LARGURA_DA_ONDA, ALTURA as ALTURA_DA_ONDA } from "../src/html/js/componentes/geometria_onda.js";
 import { VIOLAO } from "../src/html/js/instrumentos/violao.js";
 import { anguloDoPonteiro, marcas, LARGURA as LARGURA_DO_MOSTRADOR, ALTURA as ALTURA_DO_MOSTRADOR } from "../src/html/js/componentes/geometria_mostrador.js";
@@ -475,6 +477,28 @@ teste("o desenho da onda começa sempre no mesmo ponto do ciclo", () => {
     }
     igual(inicioDoCiclo(new Float32Array(2048), 1024), 0);
     igual(analisador.analisar(new Float32Array(tamanho), 48000).pico, 0);
+});
+
+teste("o espectro sobe a barra da faixa em que está o som", () => {
+    const som = (hz, amplitude = .5) => Float32Array.from({ length: 1024 }, (_, i) => amplitude * Math.sin(2 * Math.PI * hz * i / 48000));
+    const maior = barras => barras.indexOf(Math.max(...barras));
+    igual([maior(barrasDoEspectro(som(150), 48000)), maior(barrasDoEspectro(som(3000), 48000))], [0, 4]);
+    igual(barrasDoEspectro(new Float32Array(1024), 48000), [0, 0, 0, 0, 0]);
+    const analisador = criarAnalisadorDeEspectro(3);
+    igual(analisador.janela(48000).tamanho, 1024);
+    igual(analisador.analisar(som(1000)).barras.length, 3);
+});
+
+teste("o visor do espectro desenha uma barra por valor e abaixa todas ao limpar", async () => {
+    const visor = document.createElement("visor-espectro");
+    document.body.append(visor);
+    await visor.whenLoaded();
+    visor.mostrar({ barras: [0, .5, 1] });
+    const alturas = () => [...visor.querySelectorAll("i")].map(i => i.style.getPropertyValue("--altura"));
+    igual(alturas(), ["0.00", "0.50", "1.00"]);
+    visor.limpar();
+    igual(alturas(), ["0.00", "0.00", "0.00"]);
+    visor.remove();
 });
 
 teste("o caminho da onda cabe no visor", () => {

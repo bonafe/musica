@@ -1,5 +1,5 @@
 {
- "version": "74b9d0a916b277ca",
+ "version": "320b7e6a6f104bbd",
  "files": [
   "./",
   "css/estilo.css",
@@ -31,6 +31,9 @@
   "js/componentes/sequencia_acordes.css",
   "js/componentes/sequencia_acordes.html",
   "js/componentes/sequencia_acordes.js",
+  "js/componentes/visor_espectro.css",
+  "js/componentes/visor_espectro.html",
+  "js/componentes/visor_espectro.js",
   "js/componentes/visor_onda.css",
   "js/componentes/visor_onda.html",
   "js/componentes/visor_onda.js",
@@ -43,6 +46,7 @@
   "js/dominio/progressoes.js",
   "js/dominio/sinal/altura.js",
   "js/dominio/sinal/analisador_altura.js",
+  "js/dominio/sinal/analisador_espectro.js",
   "js/dominio/sinal/analisador_onda.js",
   "js/dominio/sinal/janelas.js",
   "js/dominio/validacao_forma.js",

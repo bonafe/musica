@@ -131,6 +131,11 @@ Em Progressões, escuta e metrônomo dividem a linha a partir de 860 px de tela 
 - É ampliada para encher o visor, com um limite para o ruído de fundo não parecer som. Por isso a altura do desenho não mede o volume.
 - Fica verde quando a nota está afinada. É decorativa para o leitor de tela: tudo o que informa a afinação está em texto.
 
+### Espectro
+
+- `<visor-espectro>` mostra barras de frequência (5, de 100 Hz a 4 kHz, em escala logarítmica), a partir do analisador "espectro". Serve a espaços muito pequenos, em que a forma da onda não se lê.
+- O componente e o analisador existem e são testados, mas **nenhuma tela do app os usa**. É decorativo para o leitor de tela.
+
 ### Afinador
 
 - Afinação padrão, temperamento igual, Lá = 440 Hz.
